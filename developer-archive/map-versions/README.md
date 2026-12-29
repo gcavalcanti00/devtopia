@@ -12,7 +12,8 @@ This is the visual-review and rollback archive for the village map. The [develop
 | Integrated-scene reviews | `assets/village-integrated-scene-review.png`, `assets/village-integrated-scene-review-v2.png`, `assets/village-integrated-scene-review-v3.png` | Earlier combined village-scene reviews. |
 | Integrated scene v4 | `assets/village-integrated-scene-review-v4-final.png` | Previous public integrated scene, kept for rollback. |
 | Integrated scene v11 | `assets/village-integrated-scene-review-v11-cleanroute.png` | Clean-route scene with the agreed landmark placements, kept for rollback. |
-| Current integrated scene v12 | `../../assets/village-integrated-scene-review-v12-blockmeeting-video-reference.png` | Active scene; BlockMeeting uses the modular glass-and-metal architecture from the supplied video reference while keeping the agreed composition and route. |
+| Integrated scene v12 | `../../assets/village-integrated-scene-review-v12-blockmeeting-video-reference.png` | Previous scene; BlockMeeting with the modular glass-and-metal architecture. Kept for rollback. |
+| Current integrated scene v13 | `../../assets/village-integrated-scene-review-v13-zao-deepmeeting.png` and `../../assets/village-integrated-scene-review-v13-zao-deepmeeting-selected.png` | Active scene pair; ZAO Studios integrated between BlockMeeting and the clock house, a low lounge/lobby extension at the BlockMeeting base, and the underground DeepMeeting (shared context, notes/decisions, files/references) revealed in the selected-state image when the BlockMeeting is selected. |
 
 The filenames are intentionally preserved. Keep the current asset where it is because the active root page references it; do not rename or move archive files without first updating and checking every use.
 

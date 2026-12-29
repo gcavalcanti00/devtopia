@@ -152,6 +152,8 @@
     color:#e6fbff;font-size:11.5px;letter-spacing:.02em;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
   }
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .ghost-btn.share{border-color:rgba(114,238,245,.55);color:#d9fbff}
+  .toast{max-width:92%}
 
   /* ---------- menu / dock ---------- */
   .dock{
@@ -233,6 +235,7 @@
       <span>vila vazia · segure uma construção e arraste até um encaixe</span>
     </div>
     <div class="top-actions">
+      <button class="ghost-btn share" id="btnShare" type="button" disabled title="Copiar um link com esta vila montada">Compartilhar</button>
       <button class="ghost-btn" id="btnReset" type="button" disabled title="Tirar todas as construções da vila">Esvaziar</button>
     </div>
   </header>
@@ -328,9 +331,21 @@
   /* ------------------------------------------------------------------ *
    *  Persistência
    * ------------------------------------------------------------------ */
+  function decodeShared(){
+    try{
+      var m = /[?&]v=([^&#]+)/.exec(location.search);
+      if(!m) return null;
+      var b64 = m[1].replace(/-/g,'+').replace(/_/g,'/');
+      while(b64.length % 4) b64 += '=';
+      var txt = decodeURIComponent(escape(atob(b64)));
+      var arr = JSON.parse(txt);
+      return Array.isArray(arr) ? arr : null;
+    }catch(e){ return null; }
+  }
   function load(){
     try{
-      var raw = JSON.parse(localStorage.getItem(KEY) || 'null');
+      var shared = decodeShared();
+      var raw = shared || JSON.parse(localStorage.getItem(KEY) || 'null');
       if(!Array.isArray(raw)) return;
       var usedSlots = {};
       raw.forEach(function(p){
@@ -510,6 +525,7 @@
     hintEl.classList.toggle('hide', placed.length > 0 || !!drag);
     stage.classList.toggle('has-bld', placed.length > 0);
     btnReset.disabled = placed.length === 0;
+    if(btnShare) btnShare.disabled = placed.length === 0;
   }
 
   function autoPlace(id){
@@ -776,6 +792,23 @@
   /* ------------------------------------------------------------------ *
    *  Esvaziar (com confirmação em dois toques)
    * ------------------------------------------------------------------ */
+  var btnShare = document.getElementById('btnShare');
+  function shareURL(){
+    var slim = placed.map(function(p){ return {id:p.id, x:Math.round(p.x*10)/10, y:Math.round(p.y*10)/10, slot:p.slot}; });
+    var b64 = btoa(unescape(encodeURIComponent(JSON.stringify(slim)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    return location.origin + location.pathname + '?v=' + b64;
+  }
+  btnShare.addEventListener('click', function(){
+    if(placed.length === 0) return;
+    var url = shareURL();
+    function ok(){ toast('Link da vila copiado. Quem abrir vê esta mesma vila montada.'); }
+    function fail(){ window.prompt('Copie o link da sua vila:', url); }
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(url).then(ok, fail);
+      } else fail();
+    }catch(e){ fail(); }
+  });
   btnReset.addEventListener('click', function(){
     if(placed.length === 0) return;
     if(!btnReset.classList.contains('confirm')){
@@ -828,6 +861,7 @@
    * ------------------------------------------------------------------ */
   BUILDINGS.forEach(function(b){ var im = new Image(); im.src = b.img; });
   load();
+  if(decodeShared()) save();
   buildDock();
   buildSlots();
   placed.forEach(function(p){ addBuilding(p.id, false); syncEntry(p.id); });
