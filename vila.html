@@ -137,6 +137,30 @@
   }
   .bld:hover .tag,.bld.selected .tag,.bld:focus-within .tag{opacity:1}
 
+  /* DeepMeeting: subsolo revelado ao selecionar o BlockMeeting */
+  .dm-reveal{
+    position:absolute;left:0;top:0;z-index:6;width:200px;display:none;pointer-events:none;
+    filter:drop-shadow(0 18px 26px rgba(0,0,0,.65));
+  }
+  .dm-reveal.show{display:block;animation:dmIn .32s cubic-bezier(.2,.9,.3,1.15)}
+  @keyframes dmIn{0%{opacity:0;transform:translateY(-8px) scale(.94)}100%{opacity:1;transform:none}}
+  .dm-reveal .dm-card{
+    position:relative;border-radius:14px;overflow:hidden;border:1px solid rgba(255,207,107,.55);
+    background:#0b0905;box-shadow:0 0 0 1px rgba(114,238,245,.2),0 0 26px rgba(255,184,74,.18);
+  }
+  .dm-reveal img{display:block;width:100%;height:auto}
+  .dm-reveal .dm-cap{
+    padding:5px 8px 6px;background:#0b0905f2;border-top:1px solid rgba(255,207,107,.35);
+    color:#ffe9b8;font-size:10px;line-height:1.35;letter-spacing:.02em;text-align:center;
+  }
+  .dm-reveal .dm-cap b{display:block;color:#8fe4dc;font-weight:700;letter-spacing:.08em;font-size:10.5px}
+  .dm-reveal .dm-cap span{display:block;color:#d6fff7;font-size:9px;margin-top:1px}
+  .dm-reveal .dm-cap a{
+    pointer-events:auto;display:inline-block;margin-top:4px;padding:3px 9px;border-radius:999px;
+    border:1px solid rgba(143,228,220,.7);background:#0c2a2e;color:#d6fff7;font-size:9px;letter-spacing:.04em;text-decoration:none;
+  }
+  .dm-reveal .dm-cap a:hover{border-color:#d6fff7;background:#124046}
+
   /* dica de vila vazia + aviso */
   .empty-hint{
     position:absolute;left:50%;bottom:3.5%;transform:translateX(-50%);z-index:4;max-width:92%;text-align:center;
@@ -213,6 +237,10 @@
     .dock-item .nm{font-size:9.5px}
     .dock-item .rl{display:none}
     .empty-hint{font-size:11px;padding:6px 11px;bottom:3%}
+    .dm-reveal .dm-cap{font-size:8.5px;padding:4px 6px 5px}
+    .dm-reveal .dm-cap b{font-size:9px}
+    .dm-reveal .dm-cap span{font-size:8px}
+    .dm-reveal .dm-cap a{font-size:8px;padding:2px 8px}
   }
   @media (orientation:portrait){
     .stage-bg{object-fit:fill;object-position:center}
@@ -248,6 +276,12 @@
       <svg class="trail" id="trail" aria-hidden="true"></svg>
       <div class="slots" id="slots" aria-hidden="true"></div>
       <div class="buildings" id="buildings"></div>
+      <div class="dm-reveal" id="dmReveal" role="note" aria-label="DeepMeeting, o subsolo do BlockMeeting, revelado porque o BlockMeeting está selecionado">
+        <div class="dm-card">
+          <img src="assets/vila/deepmeeting-cutaway.webp" alt="Corte do DeepMeeting subterrâneo: três níveis escavados sob a extensão do BlockMeeting, com salas de trabalho, mesas, estantes e arquivos" draggable="false">
+          <div class="dm-cap"><b>DEEPMEETING · SUBSOLO</b><span>sob a extensão do BlockMeeting · contexto compartilhado · notas/decisões · arquivos/referências</span><a href="index.html" aria-label="Abrir o DeepMeeting no mapa da vila principal">Abrir no mapa ↗</a></div>
+        </div>
+      </div>
       <div class="empty-hint" id="emptyHint">A vila está vazia. <b>Segure</b> uma construção no menu e arraste até um encaixe — ou toque nela para plantar no primeiro encaixe livre.</div>
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
     </section>
@@ -272,7 +306,6 @@
   var BUILDINGS = [
     {id:'blockmeeting', name:'BlockMeeting', role:'encontros em blocos', h:26,   a:400/560, img:'assets/vila/blockmeeting.webp'},
     {id:'zao',          name:'ZAO Studios',  role:'estúdio do ZAO',      h:24,   a:423/560, img:'assets/vila/zao.webp'},
-    {id:'deepmeeting',  name:'DeepMeeting',  role:'encontro profundo',   h:24,   a:266/560, img:'assets/vila/deepmeeting.webp'},
     {id:'growecosystems',name:'GrowEcosystems',role:'estufa de ecossistemas', h:20.5, a:604/560, img:'assets/vila/growecosystems.webp'},
     {id:'praca',        name:'Praça',        role:'espaço comum',        h:18.5, a:578/560, img:'assets/vila/praca.webp'},
     {id:'bonfires',     name:'Bonfires',     role:'fogueira de saberes', h:15.5, a:665/560, img:'assets/vila/bonfires.webp'},
@@ -311,6 +344,7 @@
   var toastEl = document.getElementById('toast');
   var hintEl = document.getElementById('emptyHint');
   var btnReset = document.getElementById('btnReset');
+  var revealEl = document.getElementById('dmReveal');
 
   var placed = [];            // [{id, x, y, slot}]
   var els = {};               // id -> {el, g, paths:[glow,base,flow]}
@@ -450,7 +484,7 @@
     el.dataset.id = id;
     el.tabIndex = 0;
     el.setAttribute('role','button');
-    el.setAttribute('aria-label', b.name + ' na vila. Arraste para mover, setas para ajustar, Delete para remover.');
+    el.setAttribute('aria-label', b.name + ' na vila.' + (id === 'blockmeeting' ? ' Toque para selecionar e revelar o DeepMeeting no subsolo.' : '') + ' Arraste para mover, setas para ajustar, Delete para remover.');
     el.style.setProperty('--h', b.h);
     el.innerHTML = '<img src="'+b.img+'" alt="" draggable="false">' +
                    '<button class="rm" type="button" title="Remover '+b.name+'" aria-label="Remover '+b.name+'">×</button>' +
@@ -546,6 +580,7 @@
     placed = placed.filter(function(p){ return p.id !== id; });
     removeBuildingEl(id);
     if(selected === id) selected = null;
+    syncReveal();
     save(); syncAll();
     if(!silent) toast(B[id].name + ' voltou para o menu.');
   }
@@ -553,11 +588,42 @@
   function selectBuilding(id){
     selected = id;
     Object.keys(els).forEach(function(k){ els[k].el.classList.toggle('selected', k === selected); });
+    syncReveal();
   }
   function clearSelection(){
     if(selected === null) return;
     selected = null;
     Object.keys(els).forEach(function(k){ els[k].el.classList.remove('selected'); });
+    syncReveal();
+  }
+
+  /* DeepMeeting (subsolo) aparece só quando o BlockMeeting está selecionado */
+  function syncReveal(){
+    var show = selected === 'blockmeeting' && !!els['blockmeeting'] && !drag;
+    revealEl.classList.toggle('show', show);
+    if(!show) return;
+    var e = entry('blockmeeting'), b = B['blockmeeting'];
+    if(!e) { revealEl.classList.remove('show'); return; }
+    var w = stage.clientWidth, h = stage.clientHeight;
+    var u = parseFloat(getComputedStyle(stage).getPropertyValue('--u')) || h / 100;
+    var bx = e.x / 100 * w, by = e.y / 100 * h;
+    var bw = u * b.h * b.a, bh = u * b.h;
+    var pw = clamp(u * 30, 132, Math.max(132, w * 0.34));
+    revealEl.style.width = pw + 'px';
+    var ph = revealEl.offsetHeight || pw;
+    var left = clamp(bx - pw / 2, 6, Math.max(6, w - pw - 6));
+    var top = by + 6;
+    if(top + ph > h - 6){
+      var right = bx + bw / 2 + 8;
+      if(right + pw <= w - 6){ left = right; top = clamp(by - bh * 0.55, 6, Math.max(6, h - ph - 6)); }
+      else {
+        var leftSide = bx - bw / 2 - pw - 8;
+        if(leftSide >= 6){ left = leftSide; top = clamp(by - bh * 0.55, 6, Math.max(6, h - ph - 6)); }
+        else { top = clamp(by - ph - 8, 6, Math.max(6, h - ph - 6)); }
+      }
+    }
+    revealEl.style.left = Math.round(left) + 'px';
+    revealEl.style.top = Math.round(top) + 'px';
   }
 
   /* ------------------------------------------------------------------ *
@@ -588,6 +654,7 @@
       if(o){ o.el.classList.add('lifted'); o.g.classList.add('live'); }
       selected = null;
       Object.keys(els).forEach(function(k){ els[k].el.classList.remove('selected'); });
+      syncReveal();
     }
     window.addEventListener('pointermove', onMove, {passive:false});
     window.addEventListener('pointerup', onUp);
@@ -827,6 +894,7 @@
     placed.slice().forEach(function(p){ removeBuildingEl(p.id); });
     placed = [];
     selected = null;
+    syncReveal();
     save(); syncAll();
     toast('Vila esvaziada.');
   });
@@ -848,6 +916,7 @@
       if(p.slot !== null && SLOTS[p.slot]){ p.x = SLOTS[p.slot].x; p.y = SLOTS[p.slot].y; }
       syncEntry(p.id);
     });
+    syncReveal();
   }
   if(window.ResizeObserver){
     new ResizeObserver(relayout).observe(stage);
@@ -860,6 +929,7 @@
    *  Início
    * ------------------------------------------------------------------ */
   BUILDINGS.forEach(function(b){ var im = new Image(); im.src = b.img; });
+  (new Image()).src = 'assets/vila/deepmeeting-cutaway.webp';
   load();
   if(decodeShared()) save();
   buildDock();
