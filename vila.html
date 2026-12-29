@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vila DevTopiaz — monte sua vila</title>
+<meta name="description" content="Vila noturna vazia do DevTopiaz: segure uma construção no menu, arraste até um encaixe e monte sua vila. A trilha de luz azul liga cada construção à praça.">
+<link rel="icon" href="favicon.ico">
+<style>
+  :root{
+    color-scheme:dark;
+    --ink:#edf4ff;--muted:#9fb3c8;--aqua:#72eee5;--aqua-soft:rgba(114,238,245,.55);--violet:#c793ff;
+    --panel:#0c1a28;--line:#29445e;--danger:#ff8f8f;
+    --u:6px; /* 1% da altura da cena, ajustado por JS */
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+  body{
+    font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color:var(--ink);
+    background:radial-gradient(ellipse at 50% -12%,#173752 0,transparent 55%),linear-gradient(160deg,#091522,#04080e 80%);
+    -webkit-tap-highlight-color:transparent;
+  }
+  button{font:inherit;color:inherit}
+  button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid #bffcff;outline-offset:3px}
+
+  .app{height:100vh;height:100dvh;display:flex;flex-direction:column;min-height:0}
+
+  /* ---------- barra superior ---------- */
+  .topbar{flex:none;display:flex;align-items:center;gap:12px;padding:9px 14px 7px}
+  .back{
+    flex:none;text-decoration:none;color:#cfe6ff;font-size:12px;letter-spacing:.06em;text-transform:uppercase;
+    border:1px solid #2c4863;border-radius:999px;padding:6px 12px;background:#0d1c2b;white-space:nowrap;
+  }
+  .back:hover{border-color:var(--aqua);color:#fff}
+  .brand{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+  .brand strong{font-size:16px;font-weight:700;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand span{font-size:11px;color:var(--muted);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top-actions{margin-left:auto;display:flex;gap:8px}
+  .ghost-btn{
+    border:1px solid #3a4f66;border-radius:999px;background:#0d1b29;padding:7px 13px;font-size:12px;
+    letter-spacing:.03em;cursor:pointer;transition:border-color .15s,color .15s,background .15s;white-space:nowrap;
+  }
+  .ghost-btn:hover:not(:disabled){border-color:var(--danger);color:#ffe3e3}
+  .ghost-btn:disabled{opacity:.38;cursor:default}
+  .ghost-btn.confirm{border-color:var(--danger);background:#34141a;color:#ffe3e3}
+
+  /* ---------- palco ---------- */
+  .main{flex:1 1 auto;min-height:0;display:flex;justify-content:center;align-items:center;padding:0 12px}
+  .stage{
+    position:relative;height:100%;aspect-ratio:16/9;max-width:100%;border-radius:16px;overflow:hidden;
+    background:#07111b;touch-action:none;user-select:none;-webkit-user-select:none;
+    box-shadow:0 24px 60px rgba(0,0,0,.6),0 0 0 1px #2b4560;
+  }
+  .stage-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 56%;pointer-events:none;z-index:0}
+  .stage-tint{
+    position:absolute;inset:0;z-index:0;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 60%,transparent 40%,rgba(3,8,14,.42) 100%),linear-gradient(180deg,rgba(4,10,18,.22),transparent 22%,transparent 78%,rgba(4,10,18,.42));
+  }
+  .hub{
+    position:absolute;left:50%;top:67.5%;width:calc(var(--u)*24);height:calc(var(--u)*10);transform:translate(-50%,-50%);
+    border-radius:50%;pointer-events:none;z-index:1;opacity:.35;transition:opacity .4s;
+    background:radial-gradient(ellipse at 50% 50%,rgba(114,238,245,.26),rgba(114,238,245,0) 70%);
+  }
+  .stage.has-bld .hub{opacity:1}
+  .hub::after{
+    content:"";position:absolute;inset:26% 30%;border-radius:50%;border:1px solid rgba(160,248,255,.55);
+    animation:hubPulse 2.8s ease-out infinite;
+  }
+  @keyframes hubPulse{0%{transform:scale(.6);opacity:.9}100%{transform:scale(1.5);opacity:0}}
+
+  .trail{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
+  .trail-g{transition:opacity .2s}
+  .trail-g.hidden{opacity:0}
+  .trail-g.live{opacity:.75}
+  .trail path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .trail .glow{stroke:rgba(80,215,255,.5);stroke-width:10;filter:blur(5px)}
+  .trail .base{stroke:rgba(120,236,248,.6);stroke-width:3.2}
+  .trail .flow{stroke:#eaffff;stroke-width:2.4;stroke-dasharray:1 15;animation:flow 1.15s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-16}}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @keyframes fadeIn{to{opacity:1}}
+  .trail-g.fresh .base{stroke-dasharray:100;stroke-dashoffset:100;animation:draw .85s ease-out forwards}
+  .trail-g.fresh .flow{opacity:0;animation:flow 1.15s linear infinite,fadeIn .5s .55s both}
+
+  /* encaixes */
+  .slots{position:absolute;inset:0;z-index:2;pointer-events:none}
+  .slot{
+    position:absolute;width:calc(var(--u)*13.5);height:calc(var(--u)*5.8);transform:translate(-50%,-50%);
+    border-radius:50%;border:1.5px dashed rgba(114,238,245,.6);
+    background:radial-gradient(ellipse at 50% 50%,rgba(114,238,245,.16),rgba(114,238,245,.02) 70%);
+    opacity:.2;transition:opacity .2s,box-shadow .2s,border-color .2s,transform .2s,background .2s;
+  }
+  body.dragging .slot{opacity:.92;animation:slotPulse 1.5s ease-in-out infinite}
+  .slot.occupied{opacity:0!important;animation:none}
+  .slot.hot{
+    opacity:1!important;animation:none;border-style:solid;border-color:#c9fdff;transform:translate(-50%,-50%) scale(1.2);
+    background:radial-gradient(ellipse at 50% 50%,rgba(170,250,255,.42),rgba(114,238,245,.06) 70%);
+    box-shadow:0 0 0 3px rgba(114,238,245,.22),0 0 30px 8px rgba(114,238,245,.55);
+  }
+  @keyframes slotPulse{0%,100%{box-shadow:0 0 0 0 rgba(114,238,245,.0)}50%{box-shadow:0 0 0 4px rgba(114,238,245,.16)}}
+
+  /* construções */
+  .buildings{position:absolute;inset:0;z-index:3}
+  .bld{
+    position:absolute;transform:translate(-50%,-100%);cursor:grab;touch-action:none;isolation:isolate;
+    transition:opacity .18s,filter .18s;outline:none;
+  }
+  .bld img{display:block;height:calc(var(--u)*var(--h));width:auto;pointer-events:none;-webkit-user-drag:none;
+    filter:drop-shadow(0 10px 12px rgba(0,0,0,.55))}
+  .bld::after{
+    content:"";position:absolute;left:50%;bottom:-1.2%;width:82%;height:9%;transform:translateX(-50%);z-index:-1;
+    border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.72),rgba(0,0,0,0) 70%);filter:blur(2px);
+  }
+  .bld:hover img{filter:drop-shadow(0 12px 14px rgba(0,0,0,.6)) drop-shadow(0 0 10px rgba(114,238,245,.25))}
+  .bld.lifted{opacity:.28;filter:saturate(.6)}
+  .bld.selected::after{background:radial-gradient(ellipse,rgba(114,238,245,.55),rgba(114,238,245,0) 72%)}
+  .bld.selected img{filter:drop-shadow(0 10px 12px rgba(0,0,0,.55)) drop-shadow(0 0 12px rgba(114,238,245,.55))}
+  .bld.just-placed{animation:land .5s cubic-bezier(.2,.9,.3,1.25)}
+  @keyframes land{
+    0%{transform:translate(-50%,-112%) scale(1.1);opacity:.4}
+    60%{transform:translate(-50%,-97%) scale(.97);opacity:1}
+    100%{transform:translate(-50%,-100%) scale(1)}
+  }
+  .bld .rm{
+    position:absolute;top:-2%;right:-12%;width:calc(var(--u)*4.2);height:calc(var(--u)*4.2);min-width:22px;min-height:22px;
+    padding:0;border-radius:50%;border:1px solid rgba(255,160,160,.65);background:rgba(32,10,16,.88);color:#ffe0e0;
+    font-size:13px;line-height:1;display:grid;place-items:center;cursor:pointer;opacity:0;transform:scale(.75);
+    transition:opacity .15s,transform .15s,background .15s;
+  }
+  .bld:hover .rm,.bld.selected .rm,.bld:focus-within .rm{opacity:1;transform:scale(1)}
+  .bld .rm:hover{background:#5a1a24}
+  .bld .tag{
+    position:absolute;left:50%;top:100%;transform:translate(-50%,2px);white-space:nowrap;pointer-events:none;
+    font-size:10.5px;letter-spacing:.03em;padding:2px 8px;border-radius:999px;background:rgba(6,16,26,.88);
+    border:1px solid rgba(114,238,245,.4);color:#dffbff;opacity:0;transition:opacity .15s;
+  }
+  .bld:hover .tag,.bld.selected .tag,.bld:focus-within .tag{opacity:1}
+
+  /* dica de vila vazia + aviso */
+  .empty-hint{
+    position:absolute;left:50%;bottom:3.5%;transform:translateX(-50%);z-index:4;max-width:92%;text-align:center;
+    padding:7px 14px;border-radius:999px;background:rgba(5,13,22,.82);border:1px solid rgba(114,238,245,.35);
+    color:#d9f6ff;font-size:12px;line-height:1.35;letter-spacing:.02em;pointer-events:none;
+    box-shadow:0 8px 26px rgba(0,0,0,.45);transition:opacity .3s,transform .3s;
+  }
+  .empty-hint.hide{opacity:0;transform:translateX(-50%) translateY(8px)}
+  .empty-hint b{color:var(--aqua);font-weight:600}
+  .toast{
+    position:absolute;left:50%;top:3%;transform:translateX(-50%) translateY(-6px);z-index:6;max-width:90%;text-align:center;
+    padding:6px 13px;border-radius:999px;background:rgba(6,18,30,.92);border:1px solid rgba(114,238,245,.45);
+    color:#e6fbff;font-size:11.5px;letter-spacing:.02em;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ---------- menu / dock ---------- */
+  .dock{
+    flex:none;padding:7px 14px calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,rgba(7,16,27,.15),rgba(6,14,24,.94) 34%);
+    border-top:1px solid rgba(114,238,245,.14);
+  }
+  .dock-head{display:flex;align-items:baseline;gap:10px;justify-content:center;margin-bottom:5px}
+  .dock-head b{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#cfe6f7}
+  .dock-head span{font-size:10.5px;color:var(--muted);letter-spacing:.03em}
+  .dock-items{display:flex;gap:9px;justify-content:center;padding:2px;overflow-x:auto;scrollbar-width:thin}
+  .dock-item{
+    position:relative;flex:0 0 auto;width:134px;display:flex;flex-direction:column;align-items:center;gap:3px;
+    padding:7px 8px 6px;border:1px solid var(--line);border-radius:14px;
+    background:linear-gradient(180deg,#13283c,#0b1826);cursor:grab;touch-action:none;
+    transition:transform .16s,border-color .16s,box-shadow .16s,opacity .16s;
+  }
+  .dock-item:hover{border-color:#59c3d4;transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.5),0 0 0 1px rgba(114,238,245,.25)}
+  .dock-item img{height:52px;width:auto;max-width:100%;pointer-events:none;-webkit-user-drag:none;filter:drop-shadow(0 6px 7px rgba(0,0,0,.5))}
+  .dock-item .nm{font-size:11.5px;font-weight:600;line-height:1.15;text-align:center}
+  .dock-item .rl{font-size:8.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);text-align:center;line-height:1.2}
+  .dock-item.dragging{opacity:.32;border-style:dashed;border-color:var(--aqua);transform:none;box-shadow:none}
+  .dock-item .used-tag{
+    position:absolute;top:-7px;right:6px;font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;
+    padding:2px 6px;border-radius:999px;background:#0d3b3f;border:1px solid rgba(114,238,245,.6);color:#c8fbff;opacity:0;transition:opacity .2s;
+  }
+  .dock-item.used{opacity:.5;border-color:#22384d;background:linear-gradient(180deg,#0f1f2f,#0a1521);cursor:default}
+  .dock-item.used img{filter:grayscale(.35) drop-shadow(0 5px 6px rgba(0,0,0,.5))}
+  .dock-item.used:hover{transform:none;box-shadow:none;border-color:#2a4459}
+  .dock-item.used .used-tag{opacity:1}
+
+  /* fantasma que segue o dedo/cursor */
+  .ghost{
+    position:fixed;left:0;top:0;z-index:9999;pointer-events:none;opacity:0;will-change:transform;
+    filter:drop-shadow(0 18px 20px rgba(0,0,0,.65)) drop-shadow(0 0 16px rgba(114,238,245,.28));
+    transition:opacity .12s;
+  }
+  .ghost.on{opacity:1}
+  .ghost img{display:block;width:100%;height:100%;transform:rotate(-2deg);transition:transform .14s;pointer-events:none;-webkit-user-drag:none}
+  .ghost.snap img{transform:rotate(0) scale(.97)}
+
+  /* ---------- celular / retrato ---------- */
+  @media (max-width:760px),(orientation:portrait){
+    .topbar{padding:7px 10px 5px;gap:8px}
+    .brand strong{font-size:14px}
+    .brand span{font-size:10px}
+    .back{padding:5px 10px;font-size:11px}
+    .ghost-btn{padding:6px 10px;font-size:11px}
+    .main{padding:0 8px}
+    .stage{width:100%;height:100%;aspect-ratio:auto;max-width:none;border-radius:14px}
+    .stage-bg{object-position:50% 62%}
+    .dock{padding:6px 8px calc(8px + env(safe-area-inset-bottom))}
+    .dock-head{display:none}
+    .dock-items{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible;padding:0}
+    .dock-item{width:auto;padding:6px 3px 5px;border-radius:12px;gap:2px}
+    .dock-item img{height:38px}
+    .dock-item .nm{font-size:9.5px}
+    .dock-item .rl{display:none}
+    .empty-hint{font-size:11px;padding:6px 11px;bottom:3%}
+  }
+  @media (orientation:portrait){
+    .stage-bg{object-fit:fill;object-position:center}
+  }
+  @media (max-width:360px){
+    .dock-item img{height:32px}
+    .dock-item .nm{font-size:9px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001s!important;animation-iteration-count:1!important}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <a class="back" href="index.html" aria-label="Voltar para a home do DevTopiaz">‹ Início</a>
+    <div class="brand">
+      <strong>Vila DevTopiaz</strong>
+      <span>vila vazia · segure uma construção e arraste até um encaixe</span>
+    </div>
+    <div class="top-actions">
+      <button class="ghost-btn" id="btnReset" type="button" disabled title="Tirar todas as construções da vila">Esvaziar</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="stage" id="stage" aria-label="Vila noturna vazia com encaixes para construções">
+      <picture><source media="(orientation: portrait)" srcset="assets/vila/vila-vazia-celular.webp"><img class="stage-bg" src="assets/vila/vila-vazia.webp" alt="Vila noturna vazia: praça com fonte ao centro, lotes de pedra vazios, rio, ponte e o balão ZAO no céu" draggable="false"></picture>
+      <div class="stage-tint"></div>
+      <div class="hub" id="hub" aria-hidden="true"></div>
+      <svg class="trail" id="trail" aria-hidden="true"></svg>
+      <div class="slots" id="slots" aria-hidden="true"></div>
+      <div class="buildings" id="buildings"></div>
+      <div class="empty-hint" id="emptyHint">A vila está vazia. <b>Segure</b> uma construção no menu e arraste até um encaixe — ou toque nela para plantar no primeiro encaixe livre.</div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer class="dock" id="dock" aria-label="Menu de construções">
+    <div class="dock-head"><b>Construções</b><span>segure e arraste para a vila · solte de volta aqui para remover</span></div>
+    <div class="dock-items" id="dockItems"></div>
+  </footer>
+</div>
+<div class="ghost" id="ghost" aria-hidden="true"><img alt="" draggable="false"></div>
+
+<noscript><p style="padding:20px;color:#edf4ff">Esta página precisa de JavaScript para arrastar as construções.</p></noscript>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ------------------------------------------------------------------ *
+   *  Dados da vila
+   * ------------------------------------------------------------------ */
+  var BUILDINGS = [
+    {id:'blockmeeting', name:'BlockMeeting', role:'encontros em blocos', h:26,   a:400/560, img:'assets/vila/blockmeeting.webp'},
+    {id:'zao',          name:'ZAO Studios',  role:'estúdio do ZAO',      h:24,   a:423/560, img:'assets/vila/zao.webp'},
+    {id:'deepmeeting',  name:'DeepMeeting',  role:'encontro profundo',   h:24,   a:266/560, img:'assets/vila/deepmeeting.webp'},
+    {id:'growecosystems',name:'GrowEcosystems',role:'estufa de ecossistemas', h:20.5, a:604/560, img:'assets/vila/growecosystems.webp'},
+    {id:'praca',        name:'Praça',        role:'espaço comum',        h:18.5, a:578/560, img:'assets/vila/praca.webp'},
+    {id:'bonfires',     name:'Bonfires',     role:'fogueira de saberes', h:15.5, a:665/560, img:'assets/vila/bonfires.webp'},
+    {id:'projectengine',name:'Project Engine',role:'oficina de projetos', h:21,   a:413/560, img:'assets/vila/projectengine.webp'}
+  ];
+  var B = {};
+  BUILDINGS.forEach(function(b){ B[b.id] = b; });
+
+  /* encaixes (percentuais da cena): cada um cai num lote vazio do fundo */
+  var SLOTS_DESKTOP = [
+    {x:19, y:39},  // lote alto à esquerda
+    {x:33, y:52.5},// lote do meio à esquerda
+    {x:16, y:84},  // lote grande embaixo à esquerda
+    {x:52, y:43.5},// lote acima da ponte
+    {x:80, y:60.5},// lote à direita
+    {x:72, y:88},  // lote grande embaixo à direita
+    {x:91, y:69},  // lote da ponta direita
+    {x:44, y:91}   // grama abaixo da praça
+  ];
+  var SLOTS_MOBILE = [
+    {x:30,y:39},{x:68,y:45},{x:18,y:54},{x:82,y:55},
+    {x:20,y:72},{x:80,y:73},{x:43,y:90},{x:52,y:47}
+  ];
+  var SLOTS = SLOTS_DESKTOP;
+  var HUB = {x:50, y:67.5};   // fonte no centro da praça
+  var KEY = 'devtopiaz.vila.v1';
+  var NS = 'http://www.w3.org/2000/svg';
+
+  var stage = document.getElementById('stage');
+  var slotsEl = document.getElementById('slots');
+  var buildingsEl = document.getElementById('buildings');
+  var trailEl = document.getElementById('trail');
+  var dockItemsEl = document.getElementById('dockItems');
+  var ghost = document.getElementById('ghost');
+  var ghostImg = ghost.querySelector('img');
+  var toastEl = document.getElementById('toast');
+  var hintEl = document.getElementById('emptyHint');
+  var btnReset = document.getElementById('btnReset');
+
+  var placed = [];            // [{id, x, y, slot}]
+  var els = {};               // id -> {el, g, paths:[glow,base,flow]}
+  var drag = null;
+  var selected = null;
+  var toastTimer = null;
+  var resetTimer = null;
+
+  function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+  function entry(id){ for(var i=0;i<placed.length;i++) if(placed[i].id===id) return placed[i]; return null; }
+  function isPlaced(id){ return !!entry(id); }
+  function slotTaken(i, exceptId){
+    for(var k=0;k<placed.length;k++){ var p=placed[k]; if(p.slot===i && p.id!==exceptId) return true; }
+    return false;
+  }
+  function dockEl(id){ return dockItemsEl.querySelector('.dock-item[data-id="'+id+'"]'); }
+
+  /* ------------------------------------------------------------------ *
+   *  Persistência
+   * ------------------------------------------------------------------ */
+  function load(){
+    try{
+      var raw = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if(!Array.isArray(raw)) return;
+      var usedSlots = {};
+      raw.forEach(function(p){
+        if(!p || !B[p.id] || !isFinite(p.x) || !isFinite(p.y)) return;
+        if(isPlaced(p.id)) return;
+        var s = (typeof p.slot === 'number' && p.slot >= 0 && p.slot < SLOTS.length && !usedSlots[p.slot]) ? p.slot : null;
+        if(s !== null) usedSlots[s] = true;
+        placed.push({id:p.id, x:clamp(+p.x,3,97), y:clamp(+p.y,10,98), slot:s});
+      });
+    }catch(e){ /* armazenamento indisponível: começa vazia */ }
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(placed)); }catch(e){}
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Avisos
+   * ------------------------------------------------------------------ */
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2300);
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Menu (dock)
+   * ------------------------------------------------------------------ */
+  function buildDock(){
+    BUILDINGS.forEach(function(b){
+      var el = document.createElement('div');
+      el.className = 'dock-item';
+      el.dataset.id = b.id;
+      el.tabIndex = 0;
+      el.setAttribute('role','button');
+      el.setAttribute('aria-label', b.name + ' — ' + b.role + '. Segure e arraste para a vila, ou pressione Enter para plantar.');
+      el.innerHTML = '<img src="'+b.img+'" alt="" draggable="false">' +
+                     '<span class="nm">'+b.name+'</span>' +
+                     '<span class="rl">'+b.role+'</span>' +
+                     '<span class="used-tag" aria-hidden="true">na vila</span>';
+      el.addEventListener('pointerdown', onDockDown);
+      el.addEventListener('keydown', onDockKey);
+      el.addEventListener('dragstart', function(e){ e.preventDefault(); });
+      dockItemsEl.appendChild(el);
+    });
+  }
+
+  function onDockDown(e){
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    var id = e.currentTarget.dataset.id;
+    e.preventDefault();
+    if(isPlaced(id)){
+      toast(B[id].name + ' já está na vila — arraste a construção lá dentro para mover, ou toque no × para remover.');
+      return;
+    }
+    startDrag(id, 'dock', e);
+  }
+
+  function onDockKey(e){
+    if(e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    var id = e.currentTarget.dataset.id;
+    if(isPlaced(id)){
+      var o = els[id];
+      if(o){ selectBuilding(id); o.el.focus(); }
+      toast(B[id].name + ' já está na vila.');
+      return;
+    }
+    autoPlace(id);
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Encaixes
+   * ------------------------------------------------------------------ */
+  function buildSlots(){
+    SLOTS.forEach(function(s, i){
+      var el = document.createElement('div');
+      el.className = 'slot';
+      el.dataset.i = i;
+      el.style.left = s.x + '%';
+      el.style.top = s.y + '%';
+      slotsEl.appendChild(el);
+    });
+  }
+  function updateSlots(){
+    var except = drag ? drag.id : null;
+    var kids = slotsEl.children;
+    for(var i=0;i<kids.length;i++){
+      var idx = +kids[i].dataset.i;
+      kids[i].classList.toggle('occupied', slotTaken(idx, except));
+      if(drag && drag.hot !== idx) kids[i].classList.remove('hot');
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Construções na vila
+   * ------------------------------------------------------------------ */
+  function addBuilding(id, fresh){
+    var b = B[id];
+    var el = document.createElement('div');
+    el.className = 'bld' + (fresh ? ' just-placed' : '');
+    el.dataset.id = id;
+    el.tabIndex = 0;
+    el.setAttribute('role','button');
+    el.setAttribute('aria-label', b.name + ' na vila. Arraste para mover, setas para ajustar, Delete para remover.');
+    el.style.setProperty('--h', b.h);
+    el.innerHTML = '<img src="'+b.img+'" alt="" draggable="false">' +
+                   '<button class="rm" type="button" title="Remover '+b.name+'" aria-label="Remover '+b.name+'">×</button>' +
+                   '<span class="tag">'+b.name+'</span>';
+    el.addEventListener('pointerdown', onBuildingDown);
+    el.querySelector('.rm').addEventListener('click', function(ev){ ev.stopPropagation(); removeEntry(id); });
+    el.querySelector('.rm').addEventListener('keydown', function(ev){ ev.stopPropagation(); });
+    el.addEventListener('keydown', onBuildingKey);
+    el.addEventListener('dragstart', function(e){ e.preventDefault(); });
+    buildingsEl.appendChild(el);
+
+    var g = document.createElementNS(NS, 'g');
+    g.setAttribute('class', 'trail-g' + (fresh ? ' fresh' : ''));
+    var paths = [];
+    ['glow','base','flow'].forEach(function(cls){
+      var p = document.createElementNS(NS, 'path');
+      p.setAttribute('class', cls);
+      if(cls === 'base') p.setAttribute('pathLength', '100');
+      g.appendChild(p); paths.push(p);
+    });
+    trailEl.appendChild(g);
+
+    els[id] = {el:el, g:g, paths:paths};
+  }
+
+  function removeBuildingEl(id){
+    var o = els[id];
+    if(!o) return;
+    if(o.el.parentNode) o.el.parentNode.removeChild(o.el);
+    if(o.g.parentNode) o.g.parentNode.removeChild(o.g);
+    delete els[id];
+  }
+
+  function trailD(bx, by){
+    var w = stage.clientWidth, h = stage.clientHeight;
+    var hx = w * HUB.x / 100, hy = h * HUB.y / 100;
+    var dx = bx - hx, dy = by - hy;
+    var len = Math.hypot(dx, dy) || 1;
+    var mx = (hx + bx) / 2, my = (hy + by) / 2;
+    var nx = -dy / len, ny = dx / len;
+    var bend = len * 0.16;
+    // escolhe o lado que "cai" para o chão (maior y), como uma trilha no terreno
+    var c1 = {x: mx + nx * bend, y: my + ny * bend};
+    var c2 = {x: mx - nx * bend, y: my - ny * bend};
+    var c = c1.y >= c2.y ? c1 : c2;
+    return 'M ' + hx.toFixed(1) + ' ' + hy.toFixed(1) + ' Q ' + c.x.toFixed(1) + ' ' + c.y.toFixed(1) + ' ' + bx.toFixed(1) + ' ' + by.toFixed(1);
+  }
+
+  function syncEntry(id){
+    var e = entry(id), o = els[id];
+    if(!e || !o) return;
+    o.el.style.left = e.x + '%';
+    o.el.style.top = e.y + '%';
+    o.el.style.zIndex = String(Math.round(e.y * 10));
+    var w = stage.clientWidth, h = stage.clientHeight;
+    var d = trailD(w * e.x / 100, h * e.y / 100);
+    for(var i=0;i<o.paths.length;i++) o.paths[i].setAttribute('d', d);
+  }
+
+  function syncDock(){
+    var items = dockItemsEl.children;
+    for(var i=0;i<items.length;i++){
+      var id = items[i].dataset.id, used = isPlaced(id);
+      items[i].classList.toggle('used', used);
+      items[i].setAttribute('aria-pressed', used ? 'true' : 'false');
+    }
+  }
+
+  function syncAll(){
+    updateSlots();
+    syncDock();
+    hintEl.classList.toggle('hide', placed.length > 0 || !!drag);
+    stage.classList.toggle('has-bld', placed.length > 0);
+    btnReset.disabled = placed.length === 0;
+  }
+
+  function autoPlace(id){
+    if(isPlaced(id)) return;
+    var s = -1;
+    for(var i=0;i<SLOTS.length;i++){ if(!slotTaken(i, null)){ s = i; break; } }
+    if(s < 0){ toast('Não há encaixe livre — arraste uma construção para o menu para abrir espaço.'); return; }
+    placed.push({id:id, x:SLOTS[s].x, y:SLOTS[s].y, slot:s});
+    addBuilding(id, true);
+    syncEntry(id);
+    save(); syncAll();
+    toast(B[id].name + ' plantada no encaixe livre. Arraste para ajustar.');
+  }
+
+  function removeEntry(id, silent){
+    var e = entry(id);
+    if(!e) return;
+    placed = placed.filter(function(p){ return p.id !== id; });
+    removeBuildingEl(id);
+    if(selected === id) selected = null;
+    save(); syncAll();
+    if(!silent) toast(B[id].name + ' voltou para o menu.');
+  }
+
+  function selectBuilding(id){
+    selected = id;
+    Object.keys(els).forEach(function(k){ els[k].el.classList.toggle('selected', k === selected); });
+  }
+  function clearSelection(){
+    if(selected === null) return;
+    selected = null;
+    Object.keys(els).forEach(function(k){ els[k].el.classList.remove('selected'); });
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  Arrastar e soltar (pointer events: mouse, toque e caneta)
+   * ------------------------------------------------------------------ */
+  function startDrag(id, from, ev){
+    var b = B[id];
+    var r = stage.getBoundingClientRect();
+    var u = parseFloat(getComputedStyle(stage).getPropertyValue('--u')) || r.height / 100;
+    var gh = u * b.h * 1.12, gw = gh * b.a;
+    ghostImg.src = b.img;
+    ghost.style.width = gw + 'px';
+    ghost.style.height = gh + 'px';
+    ghost.classList.add('on');
+    ghost.classList.remove('snap');
+    drag = {
+      id:id, from:from, gw:gw, gh:gh, touch:(ev.pointerType === 'touch'),
+      moved:false, x:ev.clientX, y:ev.clientY, startX:ev.clientX, startY:ev.clientY,
+      inside:false, hot:null
+    };
+    document.body.classList.add('dragging');
+    hintEl.classList.add('hide');
+    if(from === 'dock'){
+      var it = dockEl(id);
+      if(it) it.classList.add('dragging');
+    }else{
+      var o = els[id];
+      if(o){ o.el.classList.add('lifted'); o.g.classList.add('live'); }
+      selected = null;
+      Object.keys(els).forEach(function(k){ els[k].el.classList.remove('selected'); });
+    }
+    window.addEventListener('pointermove', onMove, {passive:false});
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onCancel);
+    window.addEventListener('keydown', onDragKey);
+    updateDrag(ev);
+  }
+
+  function onMove(ev){
+    if(!drag) return;
+    ev.preventDefault();
+    updateDrag(ev);
+  }
+
+  function updateDrag(ev){
+    if(!drag) return;
+    drag.x = ev.clientX; drag.y = ev.clientY;
+    if(!drag.moved && Math.hypot(ev.clientX - drag.startX, ev.clientY - drag.startY) > 6) drag.moved = true;
+
+    var r = stage.getBoundingClientRect();
+    var gx = ev.clientX, gy = ev.clientY - (drag.touch ? 30 : 8);
+    var inside = gx >= r.left - 4 && gx <= r.right + 4 && gy >= r.top - 4 && gy <= r.bottom + 4;
+    drag.inside = inside;
+
+    var hot = null;
+    if(inside){
+      var th = Math.max(44, r.height * 0.115);
+      var bd = Infinity, bx = 0, by = 0;
+      for(var i=0;i<SLOTS.length;i++){
+        if(slotTaken(i, drag.id)) continue;
+        var sx = r.left + SLOTS[i].x / 100 * r.width;
+        var sy = r.top + SLOTS[i].y / 100 * r.height;
+        var d = Math.hypot(sx - gx, sy - gy);
+        if(d < bd){ bd = d; bx = sx; by = sy; hot = i; }
+      }
+      if(hot !== null && bd > th) hot = null;
+      if(hot !== null){ gx = bx; gy = by; }   // ímã suave no encaixe
+    }
+    drag.hot = hot;
+
+    ghost.style.transform = 'translate3d(' + (gx - drag.gw / 2).toFixed(1) + 'px,' + (gy - drag.gh).toFixed(1) + 'px,0)';
+    ghost.classList.toggle('snap', hot !== null);
+
+    var kids = slotsEl.children;
+    for(var k=0;k<kids.length;k++){
+      var idx = +kids[k].dataset.i;
+      kids[k].classList.toggle('hot', idx === hot);
+      kids[k].classList.toggle('occupied', slotTaken(idx, drag.id));
+    }
+
+    if(drag.from === 'vila'){
+      var o = els[drag.id];
+      if(o){
+        if(inside){
+          var dpath = trailD(gx - r.left, gy - r.top);
+          for(var p=0;p<o.paths.length;p++) o.paths[p].setAttribute('d', dpath);
+          o.g.classList.remove('hidden');
+        }else{
+          o.g.classList.add('hidden');
+        }
+      }
+    }
+  }
+
+  function detach(){
+    window.removeEventListener('pointermove', onMove, {passive:false});
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onCancel);
+    window.removeEventListener('keydown', onDragKey);
+  }
+
+  function endDragVisuals(d){
+    drag = null;
+    detach();
+    ghost.classList.remove('on','snap');
+    document.body.classList.remove('dragging');
+    if(d && d.from === 'dock'){ var it = dockEl(d.id); if(it) it.classList.remove('dragging'); }
+  }
+
+  function onUp(ev){
+    if(!drag) return;
+    updateDrag(ev);
+    var d = drag;
+    endDragVisuals(d);
+
+    var r = stage.getBoundingClientRect();
+    var gx = d.x, gy = d.y - (d.touch ? 30 : 8);
+
+    // toque/clique sem arrastar
+    if(!d.moved){
+      if(d.from === 'dock'){ autoPlace(d.id); return; }
+      restoreLift(d.id);
+      var oo = els[d.id];
+      if(oo) oo.g.classList.remove('live','hidden');
+      selectBuilding(d.id);
+      toast('Segure para mover ' + B[d.id].name + ' ou toque no × para remover.');
+      return;
+    }
+
+    // Fora da cena, só o menu remove; em qualquer outro lugar, cancela o movimento.
+    if(!d.inside){
+      var dr = document.getElementById('dock').getBoundingClientRect();
+      var overDock = d.x >= dr.left && d.x <= dr.right && d.y >= dr.top && d.y <= dr.bottom;
+      if(d.from === 'vila' && overDock){
+        removeEntry(d.id, true);
+        toast(B[d.id].name + ' voltou para o menu.');
+      }else if(d.from === 'vila'){
+        restoreLift(d.id);
+        var ob = els[d.id];
+        if(ob){ ob.g.classList.remove('live','hidden'); syncEntry(d.id); }
+        toast('Movimento cancelado. Para remover, solte no menu ou toque no ×.');
+      }else{
+        toast('Solte dentro da vila para plantar ' + B[d.id].name + '.');
+      }
+      syncAll();
+      return;
+    }
+
+    var x, y, slot = null;
+    if(d.hot !== null){ slot = d.hot; x = SLOTS[slot].x; y = SLOTS[slot].y; }
+    else{
+      x = clamp((gx - r.left) / r.width * 100, 3, 97);
+      y = clamp((gy - r.top) / r.height * 100, 10, 98);
+    }
+
+    if(d.from === 'dock'){
+      placed.push({id:d.id, x:x, y:y, slot:slot});
+      addBuilding(d.id, true);
+      syncEntry(d.id);
+      save(); syncAll();
+      toast(B[d.id].name + (slot !== null ? ' encaixada na vila.' : ' plantada na vila.'));
+    }else{
+      var e = entry(d.id);
+      restoreLift(d.id);
+      var o = els[d.id];
+      if(o) o.g.classList.remove('live','hidden');
+      if(e){ e.x = x; e.y = y; e.slot = slot; syncEntry(d.id); }
+      save(); syncAll();
+    }
+  }
+
+  function onCancel(){
+    if(!drag) return;
+    var d = drag;
+    endDragVisuals(d);
+    if(d.from === 'vila'){
+      restoreLift(d.id);
+      var o = els[d.id];
+      if(o){ o.g.classList.remove('live','hidden'); syncEntry(d.id); }
+    }
+    syncAll();
+  }
+
+  function onDragKey(e){
+    if(e.key === 'Escape'){ e.preventDefault(); onCancel(); }
+  }
+
+  function restoreLift(id){
+    var o = els[id];
+    if(o) o.el.classList.remove('lifted');
+  }
+
+  function onBuildingDown(e){
+    if(e.target.closest('.rm')) return;
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    var el = e.currentTarget, id = el.dataset.id;
+    e.preventDefault();
+    e.stopPropagation();
+    startDrag(id, 'vila', e);
+  }
+
+  function onBuildingKey(e){
+    var id = e.currentTarget.dataset.id;
+    if(e.key === 'Delete' || e.key === 'Backspace'){
+      e.preventDefault();
+      removeEntry(id);
+      return;
+    }
+    if(e.key === 'Enter' || e.key === ' '){
+      e.preventDefault();
+      selectBuilding(id);
+      return;
+    }
+    if(e.key === 'Escape'){ clearSelection(); return; }
+    var step = e.shiftKey ? 1 : 2.5, e2 = entry(id);
+    if(!e2) return;
+    if(e.key === 'ArrowLeft'){ e2.x = clamp(e2.x - step, 3, 97); e2.slot = null; }
+    else if(e.key === 'ArrowRight'){ e2.x = clamp(e2.x + step, 3, 97); e2.slot = null; }
+    else if(e.key === 'ArrowUp'){ e2.y = clamp(e2.y - step, 10, 98); e2.slot = null; }
+    else if(e.key === 'ArrowDown'){ e2.y = clamp(e2.y + step, 10, 98); e2.slot = null; }
+    else return;
+    e.preventDefault();
+    syncEntry(id); save(); updateSlots();
+  }
+
+  /* toque no palco fora das construções limpa a seleção */
+  stage.addEventListener('pointerdown', function(e){
+    if(e.target.closest('.bld')) return;
+    clearSelection();
+  });
+
+  /* ------------------------------------------------------------------ *
+   *  Esvaziar (com confirmação em dois toques)
+   * ------------------------------------------------------------------ */
+  btnReset.addEventListener('click', function(){
+    if(placed.length === 0) return;
+    if(!btnReset.classList.contains('confirm')){
+      btnReset.classList.add('confirm');
+      btnReset.textContent = 'Confirmar?';
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(function(){
+        btnReset.classList.remove('confirm');
+        btnReset.textContent = 'Esvaziar';
+      }, 3200);
+      return;
+    }
+    clearTimeout(resetTimer);
+    btnReset.classList.remove('confirm');
+    btnReset.textContent = 'Esvaziar';
+    placed.slice().forEach(function(p){ removeBuildingEl(p.id); });
+    placed = [];
+    selected = null;
+    save(); syncAll();
+    toast('Vila esvaziada.');
+  });
+
+  /* ------------------------------------------------------------------ *
+   *  Redimensionamento: 1u = 1% da altura da cena
+   * ------------------------------------------------------------------ */
+  function relayout(){
+    var portrait = window.matchMedia('(orientation: portrait)').matches;
+    SLOTS = portrait ? SLOTS_MOBILE : SLOTS_DESKTOP;
+    HUB = portrait ? {x:51, y:57} : {x:50, y:67.5};
+    document.getElementById('hub').style.left = HUB.x + '%';
+    document.getElementById('hub').style.top = HUB.y + '%';
+    stage.style.setProperty('--u', (stage.clientHeight / 100 * (portrait ? 0.72 : 1)) + 'px');
+    Array.prototype.forEach.call(slotsEl.children, function(el, i){
+      el.style.left = SLOTS[i].x + '%'; el.style.top = SLOTS[i].y + '%';
+    });
+    placed.forEach(function(p){
+      if(p.slot !== null && SLOTS[p.slot]){ p.x = SLOTS[p.slot].x; p.y = SLOTS[p.slot].y; }
+      syncEntry(p.id);
+    });
+  }
+  if(window.ResizeObserver){
+    new ResizeObserver(relayout).observe(stage);
+  }else{
+    window.addEventListener('resize', relayout);
+  }
+  window.addEventListener('resize', relayout);
+
+  /* ------------------------------------------------------------------ *
+   *  Início
+   * ------------------------------------------------------------------ */
+  BUILDINGS.forEach(function(b){ var im = new Image(); im.src = b.img; });
+  load();
+  buildDock();
+  buildSlots();
+  placed.forEach(function(p){ addBuilding(p.id, false); syncEntry(p.id); });
+  relayout();
+  syncAll();
+})();
+</script>
+</body>
+</html>
