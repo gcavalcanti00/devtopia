@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050608">
+  <title>Homescreens dos parceiros — estilo DevTopiaZ</title>
+  <meta name="description" content="Seis homescreens experimentais dos parceiros (DevTopiaZ, GrowEcosystems, Praça, Bonfires, The ZAO, Project Engine) na mesma pele da DevTopiaZ. Leituras ilustrativas, não as páginas oficiais; números fictícios.">
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark}
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;overflow:hidden;background:#050608}
+    body{height:100vh;display:flex;flex-direction:column;color:#EDEAE3;font-family:'Jost','Avenir Next','Segoe UI',sans-serif;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+    @supports (height:100dvh){body{height:100dvh}}
+    button{font:inherit;color:inherit;cursor:pointer}
+    a{color:inherit}
+    .mono, .bar, .rail, .caption{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+    /* ---------- barra de cima ---------- */
+    .bar{flex:none;min-height:46px;display:flex;align-items:center;gap:10px 22px;padding:6px 18px;background:#0B0C0F;border-bottom:1px solid rgba(255,255,255,.10);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(237,234,227,.55)}
+    .bar-brand{display:flex;align-items:center;gap:9px;white-space:nowrap;color:#F4F1EA}
+    .bar-brand .mark{width:7px;height:7px;border-radius:50%;background:#8FE3B0;box-shadow:0 0 10px #8FE3B0}
+    .bar-brand b{font-weight:500;letter-spacing:.3em}
+    .bar-brand i{font-style:normal;color:rgba(255,255,255,.28)}
+    .bar-brand span{color:rgba(237,234,227,.6);letter-spacing:.2em}
+    .bar-mid{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+    .bar-mid .num{color:#8FE3B0;font-size:11px}
+    .bar-mid .of{color:rgba(237,234,227,.35)}
+    .bar-mid .nm{color:#F4F1EA;font-size:11px;letter-spacing:.14em}
+    .bar-note{margin-left:auto;color:rgba(237,234,227,.45);letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:none;font-size:10px}
+    .bar-back{flex:none;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid rgba(143,227,176,.45);border-radius:999px;background:rgba(143,227,176,.07);color:#c9f5dc;text-decoration:none;font-size:9.5px;letter-spacing:.16em;white-space:nowrap}
+    .bar-back:hover{background:rgba(143,227,176,.16);border-color:#8FE3B0;color:#fff}
+    .bar-back:focus-visible{outline:2px solid #8FE3B0;outline-offset:2px}
+    .bar-rotate{display:none;align-items:center;padding:4px 8px;border:1px dashed rgba(255,255,255,.22);border-radius:999px;color:rgba(237,234,227,.55);font-size:8.5px;letter-spacing:.14em;white-space:nowrap}
+
+    /* ---------- faixa ---------- */
+    .deck{position:relative;flex:1 1 auto;min-height:0;display:flex;background:radial-gradient(900px 520px at 50% 40%,rgba(143,227,176,.05),transparent 70%),#050608}
+    .track{position:relative;flex:1 1 auto;min-width:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+    .track::-webkit-scrollbar{display:none}
+    .track:focus-visible{outline:2px solid rgba(143,227,176,.7);outline-offset:-2px}
+    .slide{flex:0 0 100%;width:100%;height:100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;padding:10px 58px 0;--a:#8FE3B0;--a-rgb:143,227,176}
+    .frame{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center}
+    .frame img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;border-radius:6px;border:1px solid rgba(255,255,255,.09);box-shadow:0 22px 60px rgba(0,0,0,.55);background:#050608;user-select:none;-webkit-user-drag:none}
+
+    /* ---------- legenda de cada tela ---------- */
+    .caption{flex:none;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 16px;padding:9px 2px 10px;font-size:10.5px;line-height:1.45;letter-spacing:.03em;color:rgba(237,234,227,.62)}
+    .legend{display:flex;align-items:center;flex-wrap:wrap;gap:6px 9px;margin:0;min-width:0}
+    .seal{display:inline-flex;align-items:center;padding:3px 9px;border:1px solid rgba(var(--a-rgb),.6);border-radius:999px;background:rgba(var(--a-rgb),.09);color:var(--a);font-size:8.5px;letter-spacing:.2em;white-space:nowrap}
+    .fiction{display:inline-flex;align-items:center;padding:3px 8px;border:1px dashed rgba(255,255,255,.22);border-radius:999px;color:rgba(237,234,227,.55);font-size:8.5px;letter-spacing:.16em;white-space:nowrap}
+    .legend-text{min-width:0}
+    .legend-text b{color:#F4F1EA;font-weight:500}
+    .official{flex:none;color:var(--a);text-decoration:none;border-bottom:1px solid rgba(var(--a-rgb),.45);padding-bottom:2px;font-size:10.5px;letter-spacing:.06em;white-space:nowrap}
+    .official:hover,.official:focus-visible{color:#fff;border-color:#fff}
+    .official:focus-visible{outline:2px solid var(--a);outline-offset:4px;border-radius:2px}
+
+    /* ---------- setas ---------- */
+    .arrow{position:absolute;top:calc(50% - 26px);z-index:30;width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(11,12,15,.85);color:#fff;font-size:19px;line-height:1;padding:0}
+    .arrow:hover:not([disabled]){background:#17191f;border-color:rgba(255,255,255,.45)}
+    .arrow:focus-visible{outline:2px solid #8FE3B0;outline-offset:2px}
+    .arrow[disabled]{opacity:.18;cursor:default}
+    .arrow.prev{left:10px}
+    .arrow.next{right:10px}
+
+    /* ---------- trilho (mesmo desenho da prancha) ---------- */
+    .rail{flex:none;height:60px;display:flex;align-items:stretch;background:#0B0C0F;border-top:1px solid rgba(255,255,255,.10);color:#fff;z-index:50}
+    .rail .cap{flex:none;width:128px;display:flex;flex-direction:column;justify-content:center;padding-left:22px;gap:3px;font-size:9px;letter-spacing:.22em;color:rgba(255,255,255,.42);border-right:1px solid rgba(255,255,255,.07);white-space:nowrap}
+    .rail .cap b{font-weight:500;font-size:10px;letter-spacing:.28em;color:rgba(255,255,255,.78)}
+    .rail .tab{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:9px;padding:0 14px;border:0;border-right:1px solid rgba(255,255,255,.06);background:none;color:rgba(255,255,255,.34);position:relative;text-align:left;font-size:11px;letter-spacing:.06em}
+    .rail .tab b{font-weight:400;font-size:9px;letter-spacing:.08em;opacity:.75;flex:none}
+    .rail .tab span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+    .rail .tab .dot{flex:none;width:6px;height:6px;border-radius:50%;background:var(--c);opacity:.45}
+    .rail .tab:hover{color:rgba(255,255,255,.78);background:rgba(255,255,255,.03)}
+    .rail .tab:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+    .rail .tab.on{color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.06),transparent)}
+    .rail .tab.on:before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:var(--c)}
+    .rail .tab.on .dot{opacity:1;box-shadow:0 0 10px var(--c)}
+    .rail .tab.on b{color:var(--c);opacity:1}
+    .rail .end{flex:none;width:168px;display:flex;align-items:center;justify-content:flex-end;padding-right:22px;font-size:9px;letter-spacing:.14em;color:rgba(255,255,255,.45);gap:8px;white-space:nowrap}
+    .rail .end i{font-style:normal;color:#fff;font-size:15px;line-height:1}
+
+    @media (max-width:1180px){
+      .rail .end{display:none}
+      .rail .cap{width:104px;padding-left:14px}
+      .bar-note{display:none}
+    }
+    @media (max-width:1360px){
+      .rail .tab{padding:0 10px;gap:7px}
+      .rail .tab span{font-size:10.5px;letter-spacing:.04em}
+    }
+    @media (max-width:900px){
+      .slide{padding:8px 14px 0;justify-content:center}
+      .frame{flex:0 1 auto;max-height:100%}
+      .frame img{max-height:calc(100vh - 210px)}
+      .arrow{display:none}
+      .rail .tab span{display:none}
+      .rail .tab{justify-content:center;padding:0 8px}
+    }
+    @supports (height:100dvh){
+      @media (max-width:900px){.frame img{max-height:calc(100dvh - 210px)}}
+    }
+    @media (max-width:900px) and (max-height:520px){
+      .caption{font-size:9px;padding:6px 2px 7px}
+      .seal,.fiction{font-size:7.5px;padding:2px 7px}
+      .official{font-size:9px}
+      .frame img{max-height:calc(100vh - 150px)}
+    }
+    @media (max-width:640px){
+      .bar{min-height:42px;padding:5px 10px;gap:8px 12px;font-size:9px}
+      .bar-brand span,.bar-brand i{display:none}
+      .bar-mid .nm{display:none}
+      .bar-note{display:none}
+      .bar-back{padding:5px 9px;font-size:8.5px}
+      .slide{padding:8px 10px 0}
+      .caption{font-size:9.5px;padding:8px 2px 9px}
+      .official{font-size:9.5px}
+      .rail{height:54px}
+      .rail .cap{display:none}
+      .rail .tab{padding:0 4px}
+    }
+    @media (max-width:640px) and (orientation:portrait){
+      .bar-mid{display:none}
+      .bar-rotate{display:inline-flex}
+    }
+    @media (prefers-reduced-motion: reduce){
+      .track{scroll-behavior:auto}
+    }
+  </style>
+</head>
+<body>
+
+  <header class="bar">
+    <div class="bar-brand"><i class="mark" aria-hidden="true"></i><b>DEVTOPIAZ</b><i aria-hidden="true">/</i><span>Homescreens dos parceiros</span></div>
+    <div class="bar-mid" aria-live="polite"><span class="num" id="barNum">01</span><span class="of">/ 06</span><span class="nm" id="barName">DevTopiaZ</span></div>
+    <span class="bar-note">Números fictícios · leituras no estilo DevTopiaZ, não as páginas oficiais</span>
+    <span class="bar-rotate" aria-hidden="true">↻ gire o celular</span>
+    <a class="bar-back" href="index.html">← Voltar à vila</a>
+  </header>
+
+  <main class="deck" id="homescreens">
+    <button class="arrow prev" id="prevBtn" type="button" aria-label="Tela anterior">‹</button>
+    <div class="track" id="track" tabindex="0" role="group" aria-roledescription="faixa horizontal" aria-label="Seis homescreens experimentais dos parceiros. Role para o lado, use as setas do teclado ou as abas do trilho.">
+
+      <article class="slide" id="tela-01" data-name="DevTopiaZ" style="--a:#8FE3B0;--a-rgb:143,227,176" role="group" aria-roledescription="tela" aria-label="1 de 6: DevTopiaZ">
+        <figure class="frame" style="margin:0">
+          <img src="assets/homescreens/01-devtpiaz.webp" srcset="assets/homescreens/01-devtpiaz-800w.webp 800w, assets/homescreens/01-devtpiaz.webp 1600w" sizes="(max-width: 900px) 96vw, (max-width: 1500px) 90vw, 1420px" width="1600" height="840" alt="Tela DevTopiaZ: contador gigante 1.000,0031 sob o rótulo 'sua parte hoje', espinha de camadas à esquerda (Devtopia, BlockMeeting, DeepMeeting, NLayers, Kanzi Cave, Minusone), quatro janelas embutidas de cada lado e a linha do ciclo de vida na base." decoding="async" fetchpriority="high" draggable="false">
+        </figure>
+        <div class="caption">
+          <p class="legend"><span class="seal">LEITURA DEVTOPIAZ</span><span class="fiction">NÚMEROS FICTÍCIOS</span><span class="legend-text">a própria casa: a <b>DevTopiaZ</b> não tem página de parceiro — a vila é a home deste site</span></p>
+          <a class="official" href="index.html">Ver a vila (home) <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+
+      <article class="slide" id="tela-02" data-name="GrowEcosystems" style="--a:#B3C97A;--a-rgb:179,201,122" role="group" aria-roledescription="tela" aria-label="2 de 6: GrowEcosystems">
+        <figure class="frame" style="margin:0">
+          <img src="assets/homescreens/02-growecosystems.webp" srcset="assets/homescreens/02-growecosystems-800w.webp 800w, assets/homescreens/02-growecosystems.webp 1600w" sizes="(max-width: 900px) 96vw, (max-width: 1500px) 90vw, 1420px" width="1600" height="840" alt="Tela GrowEcosystems no estilo DevTopiaZ: contador 41.280 kg no REC 01; camadas Território, Circuito, Horta, Feira, Cozinha e Composto; curvas de nível e o método do Coi em cinco passos." decoding="async" draggable="false">
+        </figure>
+        <div class="caption">
+          <p class="legend"><span class="seal">LEITURA DEVTOPIAZ</span><span class="fiction">NÚMEROS FICTÍCIOS</span><span class="legend-text">não é a página oficial da <b>GrowEcosystems</b> · Território → Circuito → Horta → Feira → Cozinha → Composto</span></p>
+          <a class="official" href="https://www.growecosystems.com" target="_blank" rel="noopener noreferrer">Site oficial: growecosystems.com <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+
+      <article class="slide" id="tela-03" data-name="Praça" style="--a:#EED98F;--a-rgb:238,217,143" role="group" aria-roledescription="tela" aria-label="3 de 6: Praça">
+        <figure class="frame" style="margin:0">
+          <img src="assets/homescreens/03-praca.webp" srcset="assets/homescreens/03-praca-800w.webp 800w, assets/homescreens/03-praca.webp 1600w" sizes="(max-width: 900px) 96vw, (max-width: 1500px) 90vw, 1420px" width="1600" height="840" alt="Tela Praça no estilo DevTopiaZ: contador 1.284 apoios; camadas Núcleo, Membrana, Citoplasma, Blocos, Votação e Margem; os três círculos, blocos abertos e a linha de vida de um bloco." decoding="async" draggable="false">
+        </figure>
+        <div class="caption">
+          <p class="legend"><span class="seal">LEITURA DEVTOPIAZ</span><span class="fiction">NÚMEROS FICTÍCIOS</span><span class="legend-text">não é a página oficial da <b>Praça</b> · Núcleo → Membrana → Citoplasma → Blocos → Votação → Margem</span></p>
+          <a class="official" href="https://praca.social" target="_blank" rel="noopener noreferrer">Site oficial: praca.social <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+
+      <article class="slide" id="tela-04" data-name="Bonfires" style="--a:#FF9A5C;--a-rgb:255,154,92" role="group" aria-roledescription="tela" aria-label="4 de 6: Bonfires">
+        <figure class="frame" style="margin:0">
+          <img src="assets/homescreens/04-bonfires.webp" srcset="assets/homescreens/04-bonfires-800w.webp 800w, assets/homescreens/04-bonfires.webp 1600w" sizes="(max-width: 900px) 96vw, (max-width: 1500px) 90vw, 1420px" width="1600" height="840" alt="Tela Bonfires no estilo DevTopiaZ: contador 12.408 kEngrams; camadas Fogueira, kEngram, Conectores, Espaços, Agentes e Grafo; grafo da fogueira, conectores e a última brasa." decoding="async" draggable="false">
+        </figure>
+        <div class="caption">
+          <p class="legend"><span class="seal">LEITURA DEVTOPIAZ</span><span class="fiction">NÚMEROS FICTÍCIOS</span><span class="legend-text">não é a página oficial da <b>Bonfires</b> · Fogueira → kEngram → Conectores → Espaços → Agentes → Grafo</span></p>
+          <a class="official" href="https://www.bonfires.ai" target="_blank" rel="noopener noreferrer">Site oficial: bonfires.ai <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+
+      <article class="slide" id="tela-05" data-name="The ZAO" style="--a:#FFC24A;--a-rgb:255,194,74" role="group" aria-roledescription="tela" aria-label="5 de 6: The ZAO">
+        <figure class="frame" style="margin:0">
+          <img src="assets/homescreens/05-thezao.webp" srcset="assets/homescreens/05-thezao-800w.webp 800w, assets/homescreens/05-thezao.webp 1600w" sizes="(max-width: 900px) 96vw, (max-width: 1500px) 90vw, 1420px" width="1600" height="840" alt="Tela The ZAO no estilo DevTopiaZ: contador 8.420 Respect; camadas ZAO NEXUS, Respect, Fractal, WaveWarZ, ZABAL e ZAOsTOCK; grade do NEXUS e a semana do Respect." decoding="async" draggable="false">
+        </figure>
+        <div class="caption">
+          <p class="legend"><span class="seal">LEITURA DEVTOPIAZ</span><span class="fiction">NÚMEROS FICTÍCIOS</span><span class="legend-text">não é a página oficial da <b>The ZAO</b> · ZAO NEXUS → Respect → Fractal → WaveWarZ → ZABAL → ZAOsTOCK</span></p>
+          <a class="official" href="https://thezao.com" target="_blank" rel="noopener noreferrer">Site oficial: thezao.com <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+
+      <article class="slide" id="tela-06" data-name="Project Engine" style="--a:#6FE6DA;--a-rgb:111,230,218" role="group" aria-roledescription="tela" aria-label="6 de 6: Project Engine · GamerPrise">
+        <figure class="frame" style="margin:0">
+          <img src="assets/homescreens/06-projectengine-gamerprise.webp" srcset="assets/homescreens/06-projectengine-gamerprise-800w.webp 800w, assets/homescreens/06-projectengine-gamerprise.webp 1600w" sizes="(max-width: 900px) 96vw, (max-width: 1500px) 90vw, 1420px" width="1600" height="840" alt="Tela Project Engine / GamerPrise no estilo DevTopiaZ: contador 3.240 XP; camadas Quest, Project, Conteúdo, Tração, Avaliação e Startup; pilha dos seis degraus, seis níveis da GamerPrise e terminal." decoding="async" draggable="false">
+        </figure>
+        <div class="caption">
+          <p class="legend"><span class="seal">LEITURA DEVTOPIAZ</span><span class="fiction">NÚMEROS FICTÍCIOS</span><span class="legend-text">não é a página oficial da <b>Project Engine</b> · Quest → Project → Conteúdo → Tração → Avaliação → Startup</span></p>
+          <a class="official" href="https://innov8tor3.github.io/project-engine/" target="_blank" rel="noopener noreferrer">Site oficial: project-engine <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>
+
+    </div>
+    <button class="arrow next" id="nextBtn" type="button" aria-label="Próxima tela">›</button>
+  </main>
+
+  <nav class="rail" id="rail" aria-label="Trilho das seis homescreens">
+    <div class="cap"><b>TRILHO</b><span>06 HOMESCREENS</span></div>
+    <button class="tab on" type="button" data-target="tela-01" style="--c:#8FE3B0" aria-current="true"><i class="dot" aria-hidden="true"></i><b>01</b><span>DevTopiaZ</span></button>
+    <button class="tab" type="button" data-target="tela-02" style="--c:#B3C97A"><i class="dot" aria-hidden="true"></i><b>02</b><span>GrowEcosystems</span></button>
+    <button class="tab" type="button" data-target="tela-03" style="--c:#EED98F"><i class="dot" aria-hidden="true"></i><b>03</b><span>Praça</span></button>
+    <button class="tab" type="button" data-target="tela-04" style="--c:#FF9A5C"><i class="dot" aria-hidden="true"></i><b>04</b><span>Bonfires</span></button>
+    <button class="tab" type="button" data-target="tela-05" style="--c:#FFC24A"><i class="dot" aria-hidden="true"></i><b>05</b><span>The ZAO</span></button>
+    <button class="tab" type="button" data-target="tela-06" style="--c:#6FE6DA"><i class="dot" aria-hidden="true"></i><b>06</b><span>Project Engine</span></button>
+    <div class="end">ROLE PARA O LADO <i aria-hidden="true">→</i></div>
+  </nav>
+
+  <script>
+    (function(){
+      const track = document.getElementById('track');
+      const slides = Array.from(track.querySelectorAll('.slide'));
+      const tabs = Array.from(document.querySelectorAll('#rail .tab'));
+      const barNum = document.getElementById('barNum');
+      const barName = document.getElementById('barName');
+      const prev = document.getElementById('prevBtn');
+      const next = document.getElementById('nextBtn');
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const last = slides.length - 1;
+      const pad = n => String(n + 1).padStart(2, '0');
+      let current = -1;
+
+      function setActive(i){
+        i = Math.max(0, Math.min(last, i));
+        current = i;
+        tabs.forEach((t, n) => {
+          const on = n === i;
+          t.classList.toggle('on', on);
+          if(on){ t.setAttribute('aria-current', 'true'); } else { t.removeAttribute('aria-current'); }
+        });
+        slides.forEach((s, n) => s.classList.toggle('is-active', n === i));
+        barNum.textContent = pad(i);
+        barName.textContent = slides[i].dataset.name;
+        prev.disabled = i === 0;
+        next.disabled = i === last;
+        const hash = '#tela-' + pad(i);
+        if(location.hash !== hash){ history.replaceState(null, '', hash); }
+      }
+
+      function indexFromScroll(){
+        const x = track.scrollLeft;
+        let best = 0, bd = Infinity;
+        slides.forEach((s, n) => { const d = Math.abs(s.offsetLeft - x); if(d < bd){ bd = d; best = n; } });
+        return best;
+      }
+
+      let prog = false, progTimer = 0;
+      function endProg(){
+        if(!prog) return;
+        prog = false;
+        clearTimeout(progTimer);
+        setActive(indexFromScroll());
+      }
+      // salto sem animação (scroll-behavior:smooth também afetaria behavior:'auto')
+      function jumpTo(i){
+        const prev = track.style.scrollBehavior;
+        track.style.scrollBehavior = 'auto';
+        track.scrollLeft = slides[i].offsetLeft;
+        void track.scrollLeft;
+        track.style.scrollBehavior = prev;
+      }
+      function goTo(i, smooth){
+        i = Math.max(0, Math.min(last, i));
+        if(smooth !== false && !reduce.matches){
+          prog = true;
+          clearTimeout(progTimer);
+          progTimer = setTimeout(endProg, 900);
+          track.scrollTo({ left: slides[i].offsetLeft, behavior: 'smooth' });
+        } else {
+          jumpTo(i);
+        }
+        setActive(i);
+      }
+      track.addEventListener('scrollend', endProg);
+
+      let ticking = false;
+      track.addEventListener('scroll', () => {
+        if(prog || ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => { ticking = false; setActive(indexFromScroll()); });
+      }, { passive: true });
+
+      tabs.forEach((t, i) => t.addEventListener('click', () => goTo(i)));
+      prev.addEventListener('click', () => goTo(current - 1));
+      next.addEventListener('click', () => goTo(current + 1));
+
+      document.addEventListener('keydown', (e) => {
+        if(e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+        const tag = (e.target && e.target.tagName || '').toLowerCase();
+        if(tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        let d = 0;
+        if(e.key === 'ArrowRight'){ d = 1; }
+        else if(e.key === 'ArrowLeft'){ d = -1; }
+        else if(e.key === 'Home'){ e.preventDefault(); goTo(0); return; }
+        else if(e.key === 'End'){ e.preventDefault(); goTo(last); return; }
+        if(!d) return;
+        e.preventDefault();
+        const onTab = tabs.indexOf(document.activeElement) !== -1;
+        goTo(current + d);
+        if(onTab){ tabs[current].focus({ preventScroll: true }); }
+      });
+
+      // roda do mouse na vertical vira um passo na faixa; gestos horizontais seguem nativos
+      let wheelLock = 0, wheelAcc = 0;
+      track.addEventListener('wheel', (e) => {
+        if(Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+        e.preventDefault();
+        const now = performance.now();
+        if(now < wheelLock) return;
+        wheelAcc += e.deltaY;
+        if(Math.abs(wheelAcc) < 24) return;
+        const d = wheelAcc > 0 ? 1 : -1;
+        wheelAcc = 0;
+        wheelLock = now + 520;
+        goTo(current + d);
+      }, { passive: false });
+
+      let rz;
+      window.addEventListener('resize', () => {
+        clearTimeout(rz);
+        rz = setTimeout(() => {
+          const i = Math.max(0, Math.min(last, current));
+          jumpTo(i);
+        }, 120);
+      });
+
+      const m = /^#tela-0?([1-6])$/.exec(location.hash);
+      const start = m ? Math.max(0, Math.min(last, Number(m[1]) - 1)) : 0;
+      setActive(start);
+      jumpTo(start);
+      window.addEventListener('load', () => jumpTo(current));
+    })();
+  </script>
+</body>
+</html>
