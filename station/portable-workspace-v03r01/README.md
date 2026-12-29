@@ -1,6 +1,6 @@
 # Portable Workspace Preview — v03r01
 
-Published concept preview: https://gcavalcanti00.github.io/devtopia-prototype/station/portable-workspace-v03r01/ . It is linked from the Station page.
+Published concept preview: https://gcavalcanti00.github.io/devtopia/station/portable-workspace-v03r01/ . It is linked from the Station page.
 
 - **Source package:** `2026-12-12T08-41-59Z__msg-W3d4QV7KN0__Devtopia-Portable-Profile-Feed-Scope-Archive-Mirror__v03r01`
 - **Source request:** 2026-12-12T05:41:59-03:00 / 2026-12-12T08:41:59Z, message `W3d4QV7KN0`

@@ -1,6 +1,6 @@
 # Devtopia map-version archive
 
-This is the visual-review and rollback archive for the village map. The [development index](https://github.com/gcavalcanti00/devtopia-prototype/blob/main/developer-archive/README.md) explains how these assets and the runtime history fit into the continuing Devtopia project. No public version selector links to this archive; the active page remains at the repository root.
+This is the visual-review and rollback archive for the village map. The [development index](https://github.com/gcavalcanti00/devtopia/blob/main/developer-archive/README.md) explains how these assets and the runtime history fit into the continuing Devtopia project. No public version selector links to this archive; the active page remains at the repository root.
 
 ## Artwork lineage
 
@@ -19,6 +19,6 @@ The filenames are intentionally preserved. Keep the current asset where it is be
 ## Runtime snapshot
 
 - `v04-before-ui-cleanup/index.html.txt` is the exact v04 page source as published before the public version selectors were removed.
-- Later runtime changes are preserved in the repository's Git history, including commit [`0da4d08`](https://github.com/gcavalcanti00/devtopia-prototype/commit/0da4d08), which removed the public version selector and archived review assets.
+- Later runtime changes are preserved in the repository's Git history, including commit [`0da4d08`](https://github.com/gcavalcanti00/devtopia/commit/0da4d08), which removed the public version selector and archived review assets.
 
 Use Git commits for earlier runtime code and this folder for selected visual snapshots. This avoids turning each snapshot into a disconnected site implementation.
