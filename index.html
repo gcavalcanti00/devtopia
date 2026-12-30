@@ -54,7 +54,7 @@
     .dm-legend .lg-lounge b{color:#ffd27a}
     .dm-legend .lg-deep{display:block;margin-top:2px;color:#d6fff7}
     .dm-legend .lg-deep b{color:#8fe4dc}
-    @media(max-width:640px){.dm-legend{right:158px;bottom:8px;max-width:calc(100% - 170px);padding:4px 6px;font-size:6.5px;line-height:1.3;border-radius:7px}.dm-legend .lg-lounge,.dm-legend .lg-deep,.dm-legend .dm-proto{display:none}.dm-legend .dm-enter{margin:0 3px 0 0;padding:4px 7px}}
+    @media(max-width:640px){.dm-legend{right:6px;bottom:6px;max-width:calc(100% - 160px);padding:4px 6px;font-size:6.5px;line-height:1.3;border-radius:7px;display:flex;flex-wrap:wrap;gap:3px;justify-content:flex-end}.dm-legend .lg-lounge,.dm-legend .lg-deep,.dm-legend .dm-proto{display:none}.dm-legend .dm-enter{margin:0;padding:3px 6px}}
     .map-hotspots{position:absolute;z-index:2;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
     .map-hotspots path{pointer-events:all;cursor:pointer;fill:transparent;fill-opacity:0;stroke:transparent;stroke-width:0;vector-effect:non-scaling-stroke;filter:none;transition:none}
     .map-hotspots path:hover,.map-hotspots path.focused{fill-opacity:0;stroke:transparent;stroke-width:0;filter:none}
@@ -71,6 +71,7 @@
     .deep-hotspot:focus-visible{outline:none}
     .deep-hotspot .deep-tag{position:absolute;left:50%;top:-9px;transform:translate(-50%,-100%);display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border:1px solid #8fe4dc;border-radius:999px;background:#06191ceb;color:#d6fff7;font-size:clamp(7px,.7vw,10px);font-weight:900;letter-spacing:.05em;white-space:nowrap;box-shadow:0 3px 12px #000a;pointer-events:none}
     .deep-hotspot .deep-tag i{width:6px;height:6px;border-radius:50%;background:#8fe4dc;box-shadow:0 0 8px #72eee5;font-style:normal}
+    @media(max-width:640px){.deep-hotspot .deep-tag{left:0;transform:none}}
     @media(max-width:640px){.deep-hotspot .deep-tag{font-size:6.5px;letter-spacing:.02em;padding:3px 6px}}.scene-hotspot.plaza{left:36%;top:57%;width:26%;height:26%}.scene-hotspot.balloon{left:65%;top:0;width:13%;height:32%}
     .bed-entry{position:absolute;z-index:9;left:27%;top:77%;transform:translate(-50%,-50%);width:clamp(52px,5.8%,84px);height:clamp(52px,8%,64px);display:block;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;padding:0;border:0;border-radius:4px;background:transparent;color:transparent;cursor:pointer}
     .bed-entry:focus-visible{outline:2px solid #d8fff9;outline-offset:2px}
