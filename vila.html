@@ -276,9 +276,9 @@
       <svg class="trail" id="trail" aria-hidden="true"></svg>
       <div class="slots" id="slots" aria-hidden="true"></div>
       <div class="buildings" id="buildings"></div>
-      <div class="dm-reveal" id="dmReveal" role="note" aria-label="DeepMeeting: salas de imersão no subsolo, andares de baixo alargados, ligação granular e triada por IAs a outros usuários">
+      <div class="dm-reveal" id="dmReveal" role="note" aria-label="DeepMeeting: salas de imersão no subsolo, no lugar da casinha ao lado do BlockMeeting, revelado porque o BlockMeeting está selecionado">
         <div class="dm-card">
-          <img src="assets/vila/deepmeeting-cutaway.webp" alt="Corte do DeepMeeting subterrâneo: três níveis escavados sob a extensão do BlockMeeting, com salas de trabalho, mesas, estantes e arquivos" draggable="false">
+          <img src="assets/vila/deepmeeting-cutaway-v16.webp" alt="Corte do DeepMeeting subterrâneo no lugar da casinha ao lado do BlockMeeting: três níveis com andares de baixo alargados, salas de trabalho e de imersão, mesas, estantes e arquivos" draggable="false">
           <div class="dm-cap"><b>DEEPMEETING · SALAS DE IMERSÃO</b><span>no lugar da casinha ao lado do BlockMeeting · andares de baixo alargados · conexão granular e triada por IAs, aproximando usuários aos poucos · o contato acontece pelos BlockMeetings</span><a href="index.html" aria-label="Abrir o DeepMeeting no mapa da vila principal">Abrir no mapa ↗</a></div>
         </div>
       </div>
@@ -304,8 +304,7 @@
    *  Dados da vila
    * ------------------------------------------------------------------ */
   var BUILDINGS = [
-    {id:'blockmeeting', name:'BlockMeeting', role:'lugar de encontro', h:26,   a:400/560, img:'assets/vila/blockmeeting.webp'},
-    {id:'deepmeeting',  name:'DeepMeeting',  role:'salas de imersão · subsolo', h:21, a:690/680, img:'assets/vila/deepmeeting-cutaway.webp'},
+    {id:'blockmeeting', name:'BlockMeeting', role:'encontros em blocos', h:26,   a:400/560, img:'assets/vila/blockmeeting.webp'},
     {id:'zao',          name:'ZAO Studios',  role:'estúdio do ZAO',      h:24,   a:423/560, img:'assets/vila/zao.webp'},
     {id:'growecosystems',name:'GrowEcosystems',role:'estufa de ecossistemas', h:20.5, a:604/560, img:'assets/vila/growecosystems.webp'},
     {id:'praca',        name:'Praça',        role:'espaço comum',        h:18.5, a:578/560, img:'assets/vila/praca.webp'},
@@ -485,7 +484,7 @@
     el.dataset.id = id;
     el.tabIndex = 0;
     el.setAttribute('role','button');
-    el.setAttribute('aria-label', b.name + ' na vila.' + (id === 'deepmeeting' ? ' Toque para ver a definição do DeepMeeting.' : id === 'blockmeeting' ? ' Lugar de encontro; o DeepMeeting é outra construção e fica ao lado.' : '') + ' Arraste para mover, setas para ajustar, Delete para remover.');
+    el.setAttribute('aria-label', b.name + ' na vila.' + (id === 'blockmeeting' ? ' Toque para selecionar e revelar o DeepMeeting no subsolo.' : '') + ' Arraste para mover, setas para ajustar, Delete para remover.');
     el.style.setProperty('--h', b.h);
     el.innerHTML = '<img src="'+b.img+'" alt="" draggable="false">' +
                    '<button class="rm" type="button" title="Remover '+b.name+'" aria-label="Remover '+b.name+'">×</button>' +
@@ -598,12 +597,12 @@
     syncReveal();
   }
 
-  /* DeepMeeting aparece quando o próprio DeepMeeting está selecionado */
+  /* DeepMeeting (subsolo) aparece só quando o BlockMeeting está selecionado */
   function syncReveal(){
-    var show = selected === 'deepmeeting' && !!els['deepmeeting'] && !drag;
+    var show = selected === 'blockmeeting' && !!els['blockmeeting'] && !drag;
     revealEl.classList.toggle('show', show);
     if(!show) return;
-    var e = entry('deepmeeting'), b = B['deepmeeting'];
+    var e = entry('blockmeeting'), b = B['blockmeeting'];
     if(!e) { revealEl.classList.remove('show'); return; }
     var w = stage.clientWidth, h = stage.clientHeight;
     var u = parseFloat(getComputedStyle(stage).getPropertyValue('--u')) || h / 100;
@@ -930,7 +929,7 @@
    *  Início
    * ------------------------------------------------------------------ */
   BUILDINGS.forEach(function(b){ var im = new Image(); im.src = b.img; });
-  (new Image()).src = 'assets/vila/deepmeeting-cutaway.webp';
+  (new Image()).src = 'assets/vila/deepmeeting-cutaway-v16.webp';
   load();
   if(decodeShared()) save();
   buildDock();
