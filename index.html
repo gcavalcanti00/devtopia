@@ -38,28 +38,23 @@
     .world-art{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100%,calc((100vh - 148px)*1.7777778));aspect-ratio:16/9;max-height:100%;overflow:visible}
     @media(max-width:640px){.workspace::before{content:"";position:absolute;inset:-12px;z-index:0;background-image:var(--scene-backdrop);background-position:center;background-size:cover;filter:blur(14px) brightness(.42);opacity:.82;pointer-events:none}.world-art{z-index:1}}
     .base-village{display:block;width:100%;height:100%;object-fit:contain;object-position:center;filter:none;opacity:1;border:0;box-shadow:none;user-select:none;-webkit-user-drag:none}
-    .selected-village{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:contain;object-position:center;opacity:0;visibility:hidden;transition:opacity .35s ease,visibility 0s linear .35s;pointer-events:none;user-select:none;-webkit-user-drag:none}
-    .world-art.bm-selected .selected-village{opacity:1;visibility:visible;transition:opacity .35s ease,visibility 0s}
-    .bm-hotspot{position:absolute;z-index:5;left:var(--bm-x,12%);top:var(--bm-y,12%);width:var(--bm-w,30%);height:var(--bm-h,33%);padding:0;border:1.5px dashed transparent;border-radius:14px;background:transparent;cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s}
+        .bm-hotspot{position:absolute;z-index:5;left:var(--bm-x,12%);top:var(--bm-y,12%);width:var(--bm-w,30%);height:var(--bm-h,33%);padding:0;border:1.5px dashed transparent;border-radius:14px;background:transparent;cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s}
     .bm-hotspot:hover,.bm-hotspot:focus-visible{border-color:#ffd27a;background:#ffd27a12;box-shadow:0 0 22px #ffb84a33}
     .bm-hotspot:focus-visible{outline:none}
-    .bm-hotspot[aria-pressed="true"]{border-color:#ffd27a99;background:transparent;box-shadow:0 0 26px #ffb84a44}
-    .bm-hotspot .bm-tag{position:absolute;left:50%;top:-9px;transform:translate(-50%,-100%);display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border:1px solid #ffd27a;border-radius:999px;background:#1a1206f2;color:#ffe9b8;font-size:clamp(7px,.72vw,10px);font-weight:900;letter-spacing:.05em;white-space:nowrap;box-shadow:0 3px 12px #000a;pointer-events:none}
+        .bm-hotspot .bm-tag{position:absolute;left:50%;top:-9px;transform:translate(-50%,-100%);display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border:1px solid #ffd27a;border-radius:999px;background:#1a1206f2;color:#ffe9b8;font-size:clamp(7px,.72vw,10px);font-weight:900;letter-spacing:.05em;white-space:nowrap;box-shadow:0 3px 12px #000a;pointer-events:none}
     .bm-hotspot .bm-tag i{width:6px;height:6px;border-radius:50%;background:#ffcf6b;box-shadow:0 0 8px #ffc043;font-style:normal}
-    .bm-hotspot[aria-pressed="true"] .bm-tag{background:#2a1a05f2;border-color:#ffb84a}
-    .bm-hotspot[aria-pressed="true"] .bm-tag .bm-when-closed,.bm-hotspot[aria-pressed="false"] .bm-tag .bm-when-open{display:none}
-    @media(max-width:640px){.bm-hotspot .bm-tag{left:-6%;top:-4px;transform:translateY(-100%);padding:3px 6px;font-size:6.5px;letter-spacing:.02em}}
-    .dm-legend{position:absolute;z-index:4;left:50%;bottom:2.2%;transform:translateX(-50%);display:none;width:max-content;max-width:66%;padding:5px 9px;border:1px solid #ffcf6b88;border-radius:9px;background:#0d0904e6;color:#ffe9b8;font-size:clamp(7px,.7vw,10px);font-weight:850;line-height:1.35;letter-spacing:.02em;text-align:center;box-shadow:0 4px 14px #000a;pointer-events:none}
-    .dm-legend .dm-enter{pointer-events:auto;margin:4px auto 0;display:inline-flex;align-items:center;justify-content:center;padding:4px 10px;border:1px solid #8fe4dc;border-radius:999px;background:#0c2a2e;color:#d6fff7;font-size:inherit;font-weight:900;letter-spacing:.04em;white-space:nowrap;box-shadow:0 0 14px #72eee533}
+            @media(max-width:640px){.bm-hotspot .bm-tag{left:-6%;top:-4px;transform:translateY(-100%);padding:3px 6px;font-size:6.5px;letter-spacing:.02em}}
+    .dm-legend{position:absolute;z-index:4;right:218px;bottom:14px;display:block;width:max-content;max-width:min(500px,calc(100% - 240px));padding:5px 9px;font-size:clamp(7px,.66vw,9.5px);border:1px solid #ffcf6b88;border-radius:9px;background:#0d0904e6;color:#ffe9b8;font-size:clamp(7px,.7vw,10px);font-weight:850;line-height:1.35;letter-spacing:.02em;text-align:left;box-shadow:0 4px 14px #000a;pointer-events:none}
+    .dm-legend .dm-enter{pointer-events:auto;margin:4px 4px 0 0;display:inline-flex;align-items:center;justify-content:center;padding:4px 10px;border:1px solid #8fe4dc;border-radius:999px;background:#0c2a2e;color:#d6fff7;font-size:inherit;font-weight:900;letter-spacing:.04em;white-space:nowrap;box-shadow:0 0 14px #72eee533}
     .dm-legend .dm-enter:hover,.dm-legend .dm-enter:focus-visible{border-color:#d6fff7;background:#124046}
+    .dm-legend .dm-enter.bm-enter{border-color:#ffd27a;background:#2a1a05;color:#ffe9b8;box-shadow:0 0 14px #ffb84a33}
+    .dm-legend .dm-enter.bm-enter:hover,.dm-legend .dm-enter.bm-enter:focus-visible{border-color:#fff0c9;background:#3a2408}
     .dm-legend .dm-proto{display:block;margin-top:2px;font-size:.86em;font-weight:750;letter-spacing:.03em;color:#9fc9c4}
     .dm-legend b{font-weight:950;letter-spacing:.05em}
     .dm-legend .lg-lounge b{color:#ffd27a}
     .dm-legend .lg-deep{display:block;margin-top:2px;color:#d6fff7}
     .dm-legend .lg-deep b{color:#8fe4dc}
-    .world-art.bm-selected .dm-legend{display:block}
-    .workspace.bm-selected #sceneCaption{display:none}
-    @media(max-width:640px){.dm-legend{bottom:auto;top:calc(100% + 6px);max-width:100%;padding:4px 7px;font-size:7px;line-height:1.35;border-radius:7px}}
+    @media(max-width:640px){.dm-legend{right:158px;bottom:8px;max-width:calc(100% - 170px);padding:4px 6px;font-size:6.5px;line-height:1.3;border-radius:7px}.dm-legend .lg-lounge,.dm-legend .lg-deep,.dm-legend .dm-proto{display:none}.dm-legend .dm-enter{margin:0 3px 0 0;padding:4px 7px}}
     .map-hotspots{position:absolute;z-index:2;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
     .map-hotspots path{pointer-events:all;cursor:pointer;fill:transparent;fill-opacity:0;stroke:transparent;stroke-width:0;vector-effect:non-scaling-stroke;filter:none;transition:none}
     .map-hotspots path:hover,.map-hotspots path.focused{fill-opacity:0;stroke:transparent;stroke-width:0;filter:none}
@@ -70,7 +65,13 @@
     .scene-hotspot{position:absolute;z-index:3;display:block;padding:0;border:0;background:transparent;color:transparent;cursor:pointer}
     .scene-hotspot:focus-visible{outline:2px solid #eef5ff;outline-offset:2px}
     .scene-hotspot:hover::after,.scene-hotspot:focus-visible::after{content:attr(data-label);position:absolute;left:50%;top:calc(100% + 4px);transform:translateX(-50%);padding:3px 6px;border:1px solid #758496;border-radius:5px;background:#08131def;color:#edf4ff;font-size:8px;font-weight:800;white-space:nowrap}
-    .scene-hotspot.house{left:0%;top:56%;width:31%;height:39%}.scene-hotspot.plaza{left:36%;top:57%;width:26%;height:26%}.scene-hotspot.balloon{left:65%;top:0;width:13%;height:32%}
+    .scene-hotspot.house{left:0%;top:56%;width:31%;height:39%}
+    .deep-hotspot{position:absolute;z-index:5;left:4.4%;top:31.6%;width:10.6%;height:25.6%;padding:0;border:1.5px dashed transparent;border-radius:14px;background:transparent;cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s}
+    .deep-hotspot:hover,.deep-hotspot:focus-visible{border-color:#8fe4dc;background:#8fe4dc10;box-shadow:0 0 22px #72eee533}
+    .deep-hotspot:focus-visible{outline:none}
+    .deep-hotspot .deep-tag{position:absolute;left:50%;top:-9px;transform:translate(-50%,-100%);display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border:1px solid #8fe4dc;border-radius:999px;background:#06191ceb;color:#d6fff7;font-size:clamp(7px,.7vw,10px);font-weight:900;letter-spacing:.05em;white-space:nowrap;box-shadow:0 3px 12px #000a;pointer-events:none}
+    .deep-hotspot .deep-tag i{width:6px;height:6px;border-radius:50%;background:#8fe4dc;box-shadow:0 0 8px #72eee5;font-style:normal}
+    @media(max-width:640px){.deep-hotspot .deep-tag{font-size:6.5px;letter-spacing:.02em;padding:3px 6px}}.scene-hotspot.plaza{left:36%;top:57%;width:26%;height:26%}.scene-hotspot.balloon{left:65%;top:0;width:13%;height:32%}
     .bed-entry{position:absolute;z-index:9;left:27%;top:77%;transform:translate(-50%,-50%);width:clamp(52px,5.8%,84px);height:clamp(52px,8%,64px);display:block;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;padding:0;border:0;border-radius:4px;background:transparent;color:transparent;cursor:pointer}
     .bed-entry:focus-visible{outline:2px solid #d8fff9;outline-offset:2px}
     .scene-hotspot.plaza:hover::after,.scene-hotspot.plaza:focus-visible::after{top:auto;bottom:calc(100% + 4px)}
@@ -182,14 +183,10 @@
     </header>
     <main class="workspace" aria-label="Village scene with an in-world computer and adjustable map layers">
       <div class="world-art" id="worldArt">
-        <img class="base-village" id="currentVillage" src="assets/village-integrated-scene-review-v13-zao-deepmeeting.webp" alt="Devtopiaz night village: the dark stacked-cabin BlockMeeting tower at the upper left with a low inhabited lounge extension at its base, Peter beside it, ZAO Studios with its antenna and the ZAO balloon to the right, a cutaway house at the lower left, and the plaza with its fountain and the glowing GamerPrise route." draggable="false">
-        <img class="selected-village" id="selectedVillage" src="assets/village-integrated-scene-review-v14-zao-deepmeeting-selected.webp" alt="BlockMeeting selected: the cutaway house is gone and, in its place under the lounge extension, the ground opens to reveal the underground DeepMeeting on three levels: shared context, notes and decisions, files and references, with stairs coming down from the lounge." draggable="false">
-        <button class="bm-hotspot" id="bmHotspot" type="button" style="--bm-x:12.1%;--bm-y:14.6%;--bm-w:19.8%;--bm-h:41%" aria-pressed="false" aria-controls="selectedVillage" aria-label="BlockMeeting: select the building to reveal the DeepMeeting underground, under its lounge extension. Press again to hide it." title="BlockMeeting · select to reveal the DeepMeeting"><span class="bm-tag" aria-hidden="true"><i></i><span class="bm-when-closed">BLOCKMEETING · select to reveal the DeepMeeting</span><span class="bm-when-open">BLOCKMEETING · selected · DeepMeeting revealed</span></span></button>
-        <div class="dm-legend" id="dmLegend"><span class="lg-lounge"><b>BLOCKMEETING extension</b> · lounge / lobby: seating · food · computers · navigation panels</span><span class="lg-deep"><b>DEEPMEETING · underground</b> · shared context · notes / decisions · files / references</span><button class="dm-enter" id="dmEnter" type="button" aria-haspopup="dialog" aria-controls="inAppDialog">Enter DeepMeeting →</button><span class="dm-proto">prototype · opens the layered-workspace preview</span></div>
-        <svg class="map-hotspots" viewBox="0 0 1280 720" preserveAspectRatio="none" aria-label="Two clickable map-house entry points">
-          <path id="targetShared" class="focused" data-map="shared" role="button" tabindex="0" aria-label="House A: open the shared map" d="M116 190 L132 148 L160 115 L193 91 L225 76 L267 87 L300 116 L327 148 L343 184 L338 215 L314 239 L273 258 L228 257 L183 246 L147 223 Z"><title>House A · Shared map</title></path>
-          <path id="targetPersonal" data-map="personal" role="button" tabindex="0" aria-label="House B: open the person-specific map" d="M714 220 L721 188 L741 159 L768 135 L790 119 L814 126 L837 146 L854 172 L866 202 L859 226 L836 239 L806 249 L777 244 L747 238 L726 231 Z"><title>House B · Person-specific map</title></path>
-        </svg>
+        <img class="base-village" id="currentVillage" src="assets/village-integrated-scene-review-v16-deepmeeting-in-place-of-cottage.webp" alt="Devtopiaz night village: the dark stacked-cabin BlockMeeting tower at the upper left with its low inhabited glass lounge extension at the base, Peter beside it, ZAO Studios and the ZAO balloon to the right, the plaza with its fountain and bonfires and the glowing GamerPrise route. Where the small half-timbered cottage stood beside BlockMeeting, the ground is open in cutaway and shows the underground DeepMeeting: three warm-lit levels, each lower floor wider than the one above, with a wooden stair between them, meeting table, shelves, work tables and an immersion room with pale-cyan AI terminals. The lower-left cutaway house with the bedroom, bed, sofa and computer desk stays as it was." draggable="false">
+        <button class="bm-hotspot" id="bmHotspot" type="button" style="--bm-x:13.2%;--bm-y:15%;--bm-w:15.4%;--bm-h:23%" aria-haspopup="dialog" aria-controls="inAppDialog" aria-label="BlockMeeting, the place of meeting: open the BlockMeeting space preview" title="BlockMeeting · place of meeting"><span class="bm-tag" aria-hidden="true"><i></i><span>BLOCKMEETING · place of meeting</span></span></button>
+        <button class="deep-hotspot" id="deepHotspot" type="button" aria-haspopup="dialog" aria-controls="inAppDialog" aria-label="DeepMeeting underground, in the place of the old cottage beside BlockMeeting: open the DeepMeeting layered workspace preview" title="DeepMeeting · underground immersion rooms"><span class="deep-tag" aria-hidden="true"><i></i><span>DEEPMEETING · underground</span></span></button>
+        <div class="dm-legend" id="dmLegend"><span class="lg-lounge"><b>BLOCKMEETING</b> · the place of meeting · its lounge extension: seating · food · computers · navigation panels</span><span class="lg-deep"><b>DEEPMEETING · underground immersion rooms</b> · in the place of the cottage beside BlockMeeting · widened lower floors · AI-triaged, gradual connection · tables · notes / decisions · files / references</span><button class="dm-enter" id="dmEnter" type="button" aria-haspopup="dialog" aria-controls="inAppDialog">Enter DeepMeeting →</button><button class="dm-enter bm-enter" id="bmEnter" type="button" aria-haspopup="dialog" aria-controls="inAppDialog">Enter BlockMeeting →</button><span class="dm-proto">prototype · Devtopiaz is the place of development · contacts are reached through BlockMeetings</span></div>
         <button class="scene-hotspot house" id="houseHotspot" type="button" data-label="LEFT HOUSE · MAPS" aria-label="Open the maps on the computer in the left-side house" title="Open the computer and maps in the left-side house"></button>
         <button class="scene-hotspot plaza" id="plazaHotspot" type="button" data-place="plaza" data-label="PLAZA" aria-label="Village plaza and bonfire: show the scene hotspot" title="Village plaza"></button>
         <button class="scene-hotspot balloon" id="balloonHotspot" type="button" data-place="balloon" data-label="ZAO BALLOON" aria-label="ZAO balloon: show the scene hotspot" title="ZAO balloon"></button>
@@ -316,7 +313,7 @@
           <article class="preview-card" id="spacePreview" hidden aria-live="polite"><span class="preview-badge">PREVIEW ONLY · NOT SAVED</span><h4 id="previewName">Demo Village</h4><p id="previewInfo"></p><div class="preview-rewards" id="previewRewards"></div></article>
         </section>
       </dialog>
-      <div class="world-heading"><div class="eyebrow">VILLAGE · INTERACTIVE CONCEPT</div><h1>Devtopiaz</h1><p id="worldPrompt">Click the plaza, ZAO balloon, or left-house computer. Maps open inside the computer.</p></div>
+      <div class="world-heading"><div class="eyebrow">VILLAGE · INTERACTIVE CONCEPT</div><h1>Devtopiaz</h1><p id="worldPrompt">Click the plaza, the ZAO balloon, the left-house computer, BlockMeeting, or the underground DeepMeeting under the old cottage.</p></div>
       <div class="scene-caption" id="sceneCaption" aria-live="polite">Latest village view</div>
       <div class="screen-layer" id="screenLayer" hidden>
           <section class="holo" id="holoPanel" role="dialog" aria-modal="false" aria-labelledby="holoTitle">
@@ -521,7 +518,7 @@
       const closeInApp=()=>{if(inAppDialog.open){resetInApp();if(typeof inAppDialog.close==='function')inAppDialog.close();else{inAppDialog.removeAttribute('open');inAppMenuButton.focus({preventScroll:true})}}};
       document.getElementById('closeInApp').addEventListener('click',closeInApp);
       inAppDialog.addEventListener('cancel',resetInApp);
-      inAppDialog.addEventListener('close',()=>{resetInApp();inAppMenuButton.focus({preventScroll:true})});
+      inAppDialog.addEventListener('close',()=>{const inv=inAppDialog.dataset.invoker&&document.getElementById(inAppDialog.dataset.invoker);delete inAppDialog.dataset.invoker;resetInApp();(inv&&inv.isConnected?inv:inAppMenuButton).focus({preventScroll:true})});
       inAppDialog.addEventListener('click',event=>{if(event.target===inAppDialog)closeInApp()});
       const openSpaceMode=(mode)=>{
         const button=document.querySelector(`[data-space-mode="${mode}"]`)||document.querySelector('[data-space-mode="deep"]');
@@ -534,12 +531,17 @@
         document.getElementById('spaceType').focus({preventScroll:true});
       };
       document.querySelectorAll('[data-space-mode]').forEach(button=>button.addEventListener('click',()=>openSpaceMode(button.dataset.spaceMode)));
-      document.getElementById('dmEnter').addEventListener('click',()=>{
+      const openInApp=(mode,invoker)=>{
         resetInApp();
         if(typeof inAppDialog.showModal==='function')inAppDialog.showModal();else inAppDialog.setAttribute('open','');
         inAppMenuButton.setAttribute('aria-expanded','true');
-        openSpaceMode('deep');
-      });
+        openSpaceMode(mode);
+        if(invoker)inAppDialog.dataset.invoker=invoker.id;
+      };
+      document.getElementById('dmEnter').addEventListener('click',event=>openInApp('deep',event.currentTarget));
+      document.getElementById('bmEnter').addEventListener('click',event=>openInApp('block',event.currentTarget));
+      document.getElementById('deepHotspot').addEventListener('click',event=>openInApp('deep',event.currentTarget));
+      document.getElementById('bmHotspot').addEventListener('click',event=>{event.stopPropagation();openInApp('block',event.currentTarget)});
       document.getElementById('backToSpaceMenu').addEventListener('click',()=>{
         builderView.hidden=true;menuView.hidden=false;inviteFlow.hidden=true;previewCard.hidden=true;
         document.querySelector(`[data-space-mode="${activeSpaceMode}"]`).focus({preventScroll:true});
@@ -621,24 +623,5 @@
     })();
   </script>
 
-  <script>
-    (()=>{
-      const art=document.getElementById('worldArt');
-      const hotspot=document.getElementById('bmHotspot');
-      const selected=document.getElementById('selectedVillage');
-      if(!art||!hotspot)return;
-      const ws=art.closest('.workspace');
-      const setSelected=(on)=>{
-        art.classList.toggle('bm-selected',on);
-        if(ws)ws.classList.toggle('bm-selected',on);
-        hotspot.setAttribute('aria-pressed',on?'true':'false');
-        const caption=document.getElementById('sceneCaption');
-        
-      };
-      hotspot.addEventListener('click',(e)=>{e.stopPropagation();setSelected(!art.classList.contains('bm-selected'));});
-      document.addEventListener('keydown',(e)=>{if(e.key==='Escape'&&art.classList.contains('bm-selected')){setSelected(false);hotspot.focus({preventScroll:true});}});
-      // selecting the building hides the other scene hotspots' visual noise is unnecessary; the art itself is identical outside the cutaway.
-    })();
-  </script>
 </body>
 </html>
